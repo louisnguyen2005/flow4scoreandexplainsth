@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MekoDataCTF — Bảo vệ Mạng, Chống Malware, Cơ chế Checker &amp; Bộ Tính Điểm</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elev: #121933;
+      --card: #151e3d;
+      --card-2: #1b264f;
+      --border: #28366e;
+      --text: #eef2ff;
+      --muted: #9fb0e0;
+      --code-bg: #090d1a;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --purple: #c084fc;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --card-2: #eef3fb;
+      --border: #d5dfef;
+      --text: #0f172a;
+      --muted: #475569;
+      --code-bg: #0f172a;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --emerald: #059669;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --purple: #7c3aed;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--emerald), var(--accent), var(--purple));
+      z-index: 1000;
+      transition: width 0.08s linear;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg-elev) 86%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .brand-badge {
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      transition: all 0.18s ease;
+    }
+    .nav-links a:hover {
+      color: var(--text);
+      background: var(--card-2);
+    }
+    .theme-btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: all 0.18s;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    /* Container & Hero */
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      padding: 36px 34px;
+      background:
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.18), transparent 42%),
+        radial-gradient(circle at 12% 85%, rgba(192, 132, 252, 0.16), transparent 45%),
+        var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 32px;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(24px, 3.2vw, 36px);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0 0 22px;
+      color: var(--muted);
+      max-width: 920px;
+      font-size: 15.5px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .kpi {
+      background: color-mix(in srgb, var(--bg-elev) 75%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 3px;
+    }
+    .kpi-lbl {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Section Headers */
+    section {
+      margin-top: 44px;
+      scroll-margin-top: 72px;
+    }
+    .sec-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-tag {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .sec-head h2 {
+      margin: 0;
+      font-size: clamp(20px, 2.4vw, 26px);
+      letter-spacing: -0.015em;
+    }
+    .sec-desc {
+      margin: 6px 0 0;
+      color: var(--muted);
+      max-width: 860px;
+      font-size: 14.5px;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 920px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* Badges & Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-blue { background: rgba(56, 189, 248, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .pill-green { background: rgba(52, 211, 153, 0.15); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.3); }
+    .pill-amber { background: rgba(251, 191, 36, 0.15); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.3); }
+    .pill-rose { background: rgba(251, 113, 133, 0.15); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.3); }
+    .pill-purple { background: rgba(192, 132, 252, 0.15); color: var(--purple); border: 1px solid rgba(192, 132, 252, 0.3); }
+
+    code {
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 12.5px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    pre {
+      margin: 12px 0 0;
+      padding: 15px 16px;
+      border-radius: 12px;
+      background: var(--code-bg);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 13px;
+      padding: 15px 18px;
+      border-left: 4px solid var(--accent);
+      background: var(--card-2);
+      margin: 16px 0;
+      font-size: 14px;
+    }
+    .callout.warn { border-left-color: var(--amber); }
+    .callout.good { border-left-color: var(--emerald); }
+    .callout.danger { border-left-color: var(--rose); }
+    .callout strong { display: block; margin-bottom: 4px; }
+
+    /* Interactive Architecture SVG */
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: color-mix(in srgb, var(--bg-elev) 75%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    svg.diagram {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+    .arch-node {
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .arch-node:hover {
+      filter: brightness(1.15);
+    }
+    .node-inspector {
+      margin-top: 14px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Filter buttons */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .filter-btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.16s;
+    }
+    .filter-btn:hover { color: var(--text); border-color: var(--accent); }
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+    }
+    .search-input {
+      margin-left: auto;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 13px;
+      min-width: 220px;
+    }
+    @media (max-width: 680px) {
+      .search-input { margin-left: 0; width: 100%; }
+    }
+
+    /* Defense Cards A1-A10 */
+    .def-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 480px) {
+      .def-grid { grid-template-columns: 1fr; }
+    }
+    .def-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.18s, transform 0.18s;
+    }
+    .def-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .def-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .def-code {
+      font-weight: 900;
+      font-size: 13px;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+    .def-card h3 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.35;
+    }
+    .def-files {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .def-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+    .def-list li { margin-bottom: 5px; }
+    .def-limit {
+      margin-top: auto;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      font-size: 12.2px;
+      color: var(--muted);
+    }
+
+    /* Interactive Checker Explorer */
+    .explorer {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .explorer { grid-template-columns: 1fr; }
+    }
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .task-btn {
+      cursor: pointer;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .task-btn:hover { border-color: var(--accent); }
+    .task-btn.active {
+      background: var(--card-2);
+      border-color: var(--accent);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .task-btn-title { font-weight: 700; font-size: 13.5px; display: flex; justify-content: space-between; align-items: center; }
+    .task-btn-sub { font-size: 11.5px; color: var(--muted); }
+
+    .action-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .act-tab {
+      cursor: pointer;
+      padding: 7px 15px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 12.5px;
+      transition: all 0.15s;
+    }
+    .act-tab.active[data-act="check"] { background: rgba(56, 189, 248, 0.18); color: var(--accent); border-color: var(--accent); }
+    .act-tab.active[data-act="put"] { background: rgba(52, 211, 153, 0.18); color: var(--emerald); border-color: var(--emerald); }
+    .act-tab.active[data-act="get"] { background: rgba(192, 132, 252, 0.18); color: var(--purple); border-color: var(--purple); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--card-2);
+      font-weight: 800;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Formula boxes */
+    .formula-box {
+      padding: 16px 20px;
+      border-radius: 13px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 14px;
+      color: #f8fafc;
+      margin: 10px 0;
+      overflow-x: auto;
+    }
+
+    /* Live Simulator */
+    .sim-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .sim-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 16px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 8px 0;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .check-row input[type="checkbox"] {
+      width: 17px; height: 17px;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Q&A Accordion */
+    details.qa {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      margin-bottom: 11px;
+      overflow: hidden;
+    }
+    details.qa summary {
+      cursor: pointer;
+      padding: 15px 18px;
+      font-weight: 700;
+      font-size: 14.5px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    details.qa summary::-webkit-details-marker { display: none; }
+    details.qa summary::after {
+      content: "＋";
+      font-weight: 900;
+      color: var(--accent);
+      font-size: 16px;
+    }
+    details.qa[open] summary::after { content: "－"; }
+    details.qa[open] summary {
+      border-bottom: 1px solid var(--border);
+      background: var(--card-2);
+    }
+    .qa-body {
+      padding: 16px 18px;
+      font-size: 14px;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">MekoDataCTF</span>
+        <span>Sổ tay Kiến trúc Bảo vệ, Checker &amp; Tính điểm</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#kien-truc">1. Sơ đồ Tổng thể</a>
+        <a href="#bao-ve-mang">2. Bảo vệ Mạng &amp; Malware</a>
+        <a href="#checker-flow">3. Checker &amp; RPC</a>
+        <a href="#bo-tinh-diem">4. Cộng/Trừ Điểm &amp; SLA</a>
+        <a href="#mo-phong">5. Mô phỏng &amp; Hỏi đáp</a>
+      </nav>
+      <button class="theme-btn" id="themeToggle" type="button">☀️ Giao diện Sáng</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-eyebrow">🛡️ Tài liệu ôn tập &amp; đối chiếu mã nguồn thực tế</div>
+      <h1>Cơ chế Bảo vệ Mạng, Chống Malware, Luồng Checker &amp; Bộ Xử Lý Điểm trong MekoDataCTF</h1>
+      <p>
+        Tài liệu này hệ thống hóa toàn bộ những gì bạn đã triển khai trong báo cáo
+        <code>PHAN_TICH_BAO_VE_MANG_VA_MALWARE.txt</code>, đồng thời bóc tách chi tiết từ mã nguồn thật của
+        <strong>Website MekoDataCTF</strong>, <strong>ForcAD</strong> và <strong>CyberRangeCZ Lab</strong>:
+        Checker gửi request gì tới dịch vụ đội? Tín hiệu đi về đâu? Ai thực sự tính điểm và làm sao hệ thống biết chính xác đội nào được cộng điểm, đội nào bị trừ điểm?
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-val" style="color:var(--accent)">10 Lớp + ClamAV</div>
+          <div class="kpi-lbl">Hàng rào chống Flood/CSRF/Brute-force (A1–A10) &amp; quét mã độc <code>zINSTREAM</code> (B1–B6)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val" style="color:var(--emerald)">10 Dịch vụ (3 Nhóm)</div>
+          <div class="kpi-lbl">4 Web HTTP + 3 Pwn/Rev TCP + 3 Crypto JSON-RPC được Checker kiểm tra tự động</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val" style="color:var(--purple)">100% tại ForcAD</div>
+          <div class="kpi-lbl">Bộ tính điểm nằm hoàn toàn ở ForcAD (PostgreSQL/Redis); Website chỉ chuyển tiếp &amp; hiển thị</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val" style="color:var(--amber)">2400 ± 30 × SLA</div>
+          <div class="kpi-lbl">Điểm gốc 2400, chia quỹ +30/n<sub>f</sub> khi chiếm cờ, trừ −30 chủ cờ, nhân SLA tích lũy</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 1: INTERACTIVE ARCHITECTURE -->
+    <section id="kien-truc">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">Bức tranh toàn cảnh</div>
+          <h2>1. Sơ đồ Kiến trúc 3 Tầng: Ranh giới Bảo vệ, Đường đi của Cờ &amp; Đường đi của Checker</h2>
+          <p class="sec-desc">Nhấn vào bất kỳ khối nào trên sơ đồ để xem vai trò, tệp mã nguồn tương ứng và cơ chế bảo vệ tại điểm đó.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="svg-wrap">
+          <svg class="diagram" viewBox="0 0 1120 470" width="1120" height="470" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+              </marker>
+              <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+              </marker>
+              <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc"/>
+              </marker>
+              <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+              </marker>
+            </defs>
+
+            <!-- Zone Backgrounds -->
+            <rect x="14" y="16" width="335" height="438" rx="16" fill="rgba(56,189,248,0.06)" stroke="#284878" stroke-dasharray="6 4"/>
+            <text x="30" y="42" fill="#38bdf8" font-size="13" font-weight="800">VÙNG 1: WEBSITE &amp; QUÉT MÃ ĐỘC (HOST)</text>
+
+            <rect x="368" y="16" width="380" height="438" rx="16" fill="rgba(192,132,252,0.06)" stroke="#4c3575" stroke-dasharray="6 4"/>
+            <text x="384" y="42" fill="#c084fc" font-size="13" font-weight="800">VÙNG 2: BỘ CHẤM FORCAD &amp; COLLECTOR</text>
+
+            <rect x="768" y="16" width="338" height="438" rx="16" fill="rgba(52,211,153,0.06)" stroke="#235c4b" stroke-dasharray="6 4"/>
+            <text x="784" y="42" fill="#34d399" font-size="13" font-weight="800">VÙNG 3: SANDBOX CYBERRANGECZ (POOL)</text>
+
+            <!-- Nodes -->
+            <!-- Browser -->
+            <g class="arch-node" data-node="browser">
+              <rect x="36" y="68" width="290" height="74" rx="12" fill="#1b264f" stroke="#38bdf8" stroke-width="2"/>
+              <text x="54" y="96" fill="#eef2ff" font-size="14" font-weight="800">👨‍💻 Trình duyệt Đội thi / Thí sinh</text>
+              <text x="54" y="116" fill="#9fb0e0" font-size="12">Gửi Flag (POST), Upload Writeup, Xem SSE</text>
+              <text x="54" y="132" fill="#38bdf8" font-size="11.5" font-weight="700">Không bao giờ giữ X-Team-Token ForcAD</text>
+            </g>
+
+            <!-- Website Node.js -->
+            <g class="arch-node" data-node="website">
+              <rect x="36" y="182" width="290" height="112" rx="12" fill="#152248" stroke="#38bdf8" stroke-width="2"/>
+              <text x="54" y="210" fill="#eef2ff" font-size="14.5" font-weight="800">🌐 Website MekoDataCTF (Express)</text>
+              <text x="54" y="231" fill="#9fb0e0" font-size="12">• Rate Limit (8 req/s/đội), CSRF, Helmet, Bcrypt</text>
+              <text x="54" y="250" fill="#9fb0e0" font-size="12">• Tra session → đính X-Team-Token ở Server</text>
+              <text x="54" y="269" fill="#38bdf8" font-size="12" font-weight="700">• KHÔNG TỰ TÍNH ĐIỂM (Chỉ Proxy &amp; Hiển thị)</text>
+            </g>
+
+            <!-- ClamAV -->
+            <g class="arch-node" data-node="clamav">
+              <rect x="36" y="344" width="290" height="86" rx="12" fill="#1c1b3a" stroke="#fb7185" stroke-width="2"/>
+              <text x="54" y="372" fill="#eef2ff" font-size="14" font-weight="800">🦠 ClamAV Daemon (clamd :3310)</text>
+              <text x="54" y="393" fill="#9fb0e0" font-size="12">Giao thức TCP zINSTREAM (127.0.0.1:3310)</text>
+              <text x="54" y="412" fill="#fb7185" font-size="11.5" font-weight="700">Fail-Closed: FOUND → 422 | Lỗi/Tắt → 503</text>
+            </g>
+
+            <!-- ForcAD Nginx + Judge + Scoring -->
+            <g class="arch-node" data-node="forcad">
+              <rect x="390" y="68" width="336" height="145" rx="12" fill="#231c47" stroke="#c084fc" stroke-width="2.2"/>
+              <text x="408" y="96" fill="#eef2ff" font-size="14.5" font-weight="800">⚖️ ForcAD Engine (BỘ TÍNH ĐIỂM 100%)</text>
+              <text x="408" y="117" fill="#9fb0e0" font-size="12">• Nginx 127.0.0.1:18080 (2 req/s/token, max 10KB)</text>
+              <text x="408" y="136" fill="#9fb0e0" font-size="12">• http_receiver → Judge → record_attack()</text>
+              <text x="408" y="155" fill="#9fb0e0" font-size="12">• Ticker pump(): điều phối PUT / Probe / Verify</text>
+              <text x="408" y="175" fill="#fbbf24" font-size="12" font-weight="700">• Tính Attack (+30/n), Defense (-30) &amp; SLA (0.10)</text>
+              <text x="408" y="195" fill="#c084fc" font-size="11.5">competition.py + scoring.py + attacks.py</text>
+            </g>
+
+            <!-- PostgreSQL + Redis -->
+            <g class="arch-node" data-node="db">
+              <rect x="390" y="236" width="336" height="82" rx="12" fill="#182042" stroke="#818cf8" stroke-width="1.8"/>
+              <text x="408" y="262" fill="#eef2ff" font-size="13.5" font-weight="800">🗄️ PostgreSQL &amp; Redis (Kho Điểm &amp; Cờ)</text>
+              <text x="408" y="282" fill="#9fb0e0" font-size="12">Bảng: Flags, StolenFlags, TeamTasks,</text>
+              <text x="408" y="300" fill="#9fb0e0" font-size="12">MekodataSLA, MekodataTickHealth, Placements</text>
+            </g>
+
+            <!-- RPC Mailbox + Collector -->
+            <g class="arch-node" data-node="collector">
+              <rect x="390" y="344" width="336" height="86" rx="12" fill="#16293a" stroke="#34d399" stroke-width="2"/>
+              <text x="408" y="370" fill="#eef2ff" font-size="14" font-weight="800">📬 Hộp thư JSON RPC &amp; collect_checker.py</text>
+              <text x="408" y="391" fill="#9fb0e0" font-size="12">checkers/&lt;lab&gt;/rpc/*.request.json ↔ .response.json</text>
+              <text x="408" y="410" fill="#34d399" font-size="11.5" font-weight="700">8 luồng SSH sang VM Checker • Exit code 101..110</text>
+            </g>
+
+            <!-- VM Checker -->
+            <g class="arch-node" data-node="vmchecker">
+              <rect x="790" y="236" width="294" height="106" rx="12" fill="#132d2f" stroke="#34d399" stroke-width="2"/>
+              <text x="808" y="264" fill="#eef2ff" font-size="14" font-weight="800">🕵️ VM Checker (Trusted Sandbox)</text>
+              <text x="808" y="285" fill="#9fb0e0" font-size="12">Chạy agent.py / meko_checker.py / crypto</text>
+              <text x="808" y="304" fill="#9fb0e0" font-size="12">Gửi HTTP / TCP tới VM Đội (CHECK/PUT/GET)</text>
+              <text x="808" y="323" fill="#34d399" font-size="11.5" font-weight="700">nftables chặn kết nối ngược từ CIDR đội thi</text>
+            </g>
+
+            <!-- VM Team -->
+            <g class="arch-node" data-node="vmteam">
+              <rect x="790" y="68" width="294" height="122" rx="12" fill="#192c28" stroke="#fbbf24" stroke-width="2"/>
+              <text x="808" y="96" fill="#eef2ff" font-size="14" font-weight="800">🖥️ Các VM Đội thi (team1..team10)</text>
+              <text x="808" y="117" fill="#9fb0e0" font-size="12">• Dịch vụ Web Boutique, Pwn/Rev, Crypto</text>
+              <text x="808" y="136" fill="#9fb0e0" font-size="12">• Tấn công chéo qua LAN 10.90.0.0/24</text>
+              <text x="808" y="155" fill="#fbbf24" font-size="11.5" font-weight="700">• Bảo vệ hạ tầng: Fail2ban SSH, mod_evasive,</text>
+              <text x="808" y="172" fill="#fbbf24" font-size="11.5" font-weight="700">  systemd CPUQuota 50%, MemoryMax 512M</text>
+            </g>
+
+            <!-- Arrows -->
+            <!-- Browser -> Website -->
+            <line x1="180" y1="142" x2="180" y2="180" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+            <text x="190" y="166" fill="#38bdf8" font-size="11.5" font-weight="700">POST /scoreboard/submit</text>
+
+            <!-- Website <-> ClamAV -->
+            <line x1="180" y1="294" x2="180" y2="342" stroke="#fb7185" stroke-width="2.2" marker-end="url(#arr-rose)"/>
+            <text x="190" y="323" fill="#fb7185" font-size="11.5" font-weight="700">zINSTREAM (Writeup/Sự cố)</text>
+
+            <!-- Website -> ForcAD -->
+            <path d="M 326 218 L 358 218 L 358 130 L 388 130" fill="none" stroke="#c084fc" stroke-width="2.4" marker-end="url(#arr-purple)"/>
+            <text x="330" y="118" fill="#c084fc" font-size="11.5" font-weight="700">PUT /flags/ (X-Team-Token)</text>
+
+            <!-- ForcAD -> Website (Read scores) -->
+            <path d="M 390 165 L 366 165 L 366 258 L 328 258" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-blue)"/>
+            <text x="332" y="280" fill="#38bdf8" font-size="11">GET /api/client/* (Bảng điểm)</text>
+
+            <!-- ForcAD <-> DB -->
+            <line x1="558" y1="213" x2="558" y2="234" stroke="#818cf8" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+
+            <!-- ForcAD <-> Collector -->
+            <path d="M 455 213 L 455 342" fill="none" stroke="#34d399" stroke-width="2.2" marker-end="url(#arr-green)"/>
+            <text x="397" y="334" fill="#34d399" font-size="11" font-weight="700">CheckerRunner</text>
+
+            <!-- Collector <-> VM Checker -->
+            <path d="M 726 386 L 937 386 L 937 344" fill="none" stroke="#34d399" stroke-width="2.4" marker-end="url(#arr-green)"/>
+            <text x="776" y="404" fill="#34d399" font-size="12" font-weight="700">SSH stdin/stdout JSON</text>
+
+            <!-- VM Checker -> VM Team -->
+            <line x1="937" y1="236" x2="937" y2="192" stroke="#34d399" stroke-width="2.4" marker-end="url(#arr-green)"/>
+            <text x="947" y="218" fill="#34d399" font-size="11.5" font-weight="700">CHECK / PUT / GET</text>
+          </svg>
+        </div>
+
+        <div class="node-inspector" id="nodeInspector">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="pill pill-purple" id="niBadge">Đang chọn: ForcAD Engine</span>
+            <code id="niFile">platform/ForcAD-demo/backend/lib/storage/competition.py</code>
+          </div>
+          <div id="niText" style="font-size:14px;">
+            <strong>Trái tim điều phối &amp; tính điểm duy nhất của hệ thống:</strong> Sinh cờ ngẫu nhiên mỗi tick, gọi Checker đặt/kiểm tra cờ, nhận cờ qua <code>PUT /flags/</code>, xác thực bằng <code>Judge</code> &amp; <code>record_attack()</code>, tính điểm Attack (+30/n<sub>f</sub>), Defense (−30) và SLA (0.10 − 0.01×lỗi) trên PostgreSQL.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: NETWORK DEFENSE & MALWARE (FROM PHAN_TICH_BAO_VE_MANG_VA_MALWARE.txt) -->
+    <section id="bao-ve-mang">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">Khôi phục trí nhớ từ PHAN_TICH_BAO_VE_MANG_VA_MALWARE.txt (24/11/2026)</div>
+          <h2>2. Toàn bộ Cơ chế Bảo vệ Tấn công Mạng (A1–A10) &amp; Phòng chống Malware (B1–B6)</h2>
+          <p class="sec-desc">
+            Đây là toàn bộ những gì bạn đã xây dựng và rà soát trong mã nguồn. Hãy dùng bộ lọc bên dưới để xem nhanh từng lớp bảo vệ theo vị trí triển khai và lưu ý giới hạn khi trình bày trước Hội đồng.
+          </p>
+        </div>
+      </div>
+
+      <!-- Malware Pipeline Visual Card -->
+      <div class="card" style="margin-bottom:20px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <h3 style="margin:0;font-size:18px;">🦠 Luồng Chống Malware 4 Bước trên Website (Cập nhật 24/11/2026 — Mục B1 đến B6)</h3>
+          <span class="pill pill-rose">Nguyên tắc Fail-Closed (An toàn tuyệt đối)</span>
+        </div>
+        <p style="margin:0 0 14px;color:var(--muted);font-size:14px;">
+          Trước ngày 24/11/2026, hệ thống chỉ kiểm tra phần mở rộng và <em>magic bytes</em> (chống giả mạo định dạng nhưng <strong>không phải</strong> quét mã độc). Bản cập nhật ngày 24/11/2026 đã tích hợp <strong>ClamAV Daemon (<code>clamd</code>)</strong> vào cả 2 luồng tải tệp của thí sinh: <strong>Nộp Writeup</strong> (<code>writeupService.js</code>) và <strong>Đính kèm bằng chứng sự cố</strong> (<code>incidentService.js</code>).
+        </p>
+
+        <div class="svg-wrap" style="margin-bottom:14px;">
+          <svg class="diagram" viewBox="0 0 1060 155" width="1060" height="155" xmlns="http://www.w3.org/2000/svg">
+            <rect x="12" y="24" width="225" height="106" rx="12" fill="#1b264f" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="26" y="50" fill="#38bdf8" font-size="12.5" font-weight="800">BƯỚC 1: LỌC UPLOAD &amp; TIMEOUT</text>
+            <text x="26" y="72" fill="#eef2ff" font-size="12">helpers/multipart.js</text>
+            <text x="26" y="91" fill="#9fb0e0" font-size="11.5">• Tổng ≤ 90s, im lặng ≤ 10s</text>
+            <text x="26" y="109" fill="#9fb0e0" font-size="11.5">• Sự cố ≤ 2MiB×5 | Writeup ≤ 25MiB</text>
+
+            <line x1="237" y1="77" x2="275" y2="77" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+            <rect x="277" y="24" width="235" height="106" rx="12" fill="#1b264f" stroke="#fbbf24" stroke-width="1.8"/>
+            <text x="291" y="50" fill="#fbbf24" font-size="12.5" font-weight="800">BƯỚC 2: MAGIC BYTES &amp; PATH</text>
+            <text x="291" y="72" fill="#eef2ff" font-size="12">writeupService / incidentService</text>
+            <text x="291" y="91" fill="#9fb0e0" font-size="11.5">• Đối chiếu chữ ký byte thật</text>
+            <text x="291" y="109" fill="#9fb0e0" font-size="11.5">• Làm sạch basename chống ../</text>
+
+            <line x1="512" y1="77" x2="550" y2="77" stroke="#fbbf24" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+            <rect x="552" y="24" width="248" height="106" rx="12" fill="#231c47" stroke="#fb7185" stroke-width="2"/>
+            <text x="566" y="50" fill="#fb7185" font-size="12.5" font-weight="800">BƯỚC 3: QUÉT CLAMD zINSTREAM</text>
+            <text x="566" y="72" fill="#eef2ff" font-size="12">services/malwareScanner.js</text>
+            <text x="566" y="91" fill="#9fb0e0" font-size="11.5">• Stream khung 64KB → 127.0.0.1:3310</text>
+            <text x="566" y="109" fill="#9fb0e0" font-size="11.5">• Chỉ nhận duy nhất "stream: OK"</text>
+
+            <line x1="800" y1="77" x2="838" y2="77" stroke="#34d399" stroke-width="2" marker-end="url(#arr-green)"/>
+
+            <rect x="840" y="16" width="208" height="122" rx="12" fill="#132d2f" stroke="#34d399" stroke-width="1.8"/>
+            <text x="854" y="42" fill="#34d399" font-size="12.5" font-weight="800">BƯỚC 4: QUYẾT ĐỊNH</text>
+            <text x="854" y="64" fill="#34d399" font-size="11.5" font-weight="700">✓ OK → Lưu kho + SHA-256</text>
+            <text x="854" y="86" fill="#fb7185" font-size="11.5" font-weight="700">✗ FOUND → HTTP 422 &amp; Xóa</text>
+            <text x="854" y="108" fill="#fbbf24" font-size="11.5" font-weight="700">⚠ Lỗi/Tắt clamd → HTTP 503</text>
+            <text x="854" y="126" fill="#9fb0e0" font-size="11">Tải về: nosniff, octet-stream</text>
+          </svg>
+        </div>
+
+        <div class="grid-2">
+          <div class="callout good" style="margin:0;">
+            <strong>Điểm ăn điểm kỹ thuật của <code>malwareScanner.js</code> &amp; <code>clamav-compose.yml</code></strong>
+            Gửi lệnh <code>zINSTREAM\0</code> kèm độ dài từng khung 4-byte Big-Endian (64 KB/khung), kết thúc bằng khung 0-byte. Container <code>clamd</code> chỉ bind <code>127.0.0.1:3310</code>, giới hạn <code>StreamMaxLength 32M</code>, <code>AlertExceedsMax yes</code>. Không ghi nội dung tệp nhạy cảm ra log.
+          </div>
+          <div class="callout warn" style="margin:0;">
+            <strong>Lưu ý vận hành thực tế (Mục B5, B6)</strong>
+            Vì thiết kế <em>Fail-Closed</em>, nếu trên máy chạy Website chưa bật container <code>clamd</code> ở cổng <code>3310</code> hoặc chưa nạp chữ ký virus, mọi thao tác upload sẽ chủ động trả <code>HTTP 503</code> (không cho lọt file chưa quét). Ngoài ra, không giải nén archive writeup để tránh <em>zip bomb</em>.
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Bar for A1-A10 -->
+      <div class="filter-bar">
+        <button class="filter-btn active" data-zone="all" type="button">Tất cả 10 Lớp (A1–A10)</button>
+        <button class="filter-btn" data-zone="web" type="button">🌐 Tầng Website (A1–A6)</button>
+        <button class="filter-btn" data-zone="forcad" type="button">⚖️ Tầng ForcAD &amp; Docker (A7)</button>
+        <button class="filter-btn" data-zone="lab" type="button">🖥️ Tầng VM Lab &amp; Checker (A8–A10)</button>
+        <input class="search-input" id="defSearch" type="search" placeholder="Tìm nhanh: CSRF, 429, Fail2ban, nftables..." />
+      </div>
+
+      <div class="def-grid" id="defGrid">
+        <!-- A1 -->
+        <article class="def-card" data-zone="web">
+          <div class="def-top">
+            <span class="def-code">A1</span>
+            <span class="pill pill-blue">Tầng Website • Rate Limit</span>
+          </div>
+          <h3>Giới hạn Request &amp; Chống Flood ở mức Ứng dụng</h3>
+          <div class="def-files">
+            <code>middlewares/traffic.js</code>
+            <code>helpers/traffic.js</code>
+          </div>
+          <ul class="def-list">
+            <li><strong>Theo IP:</strong> Đăng nhập <code>100 lần/5 phút</code>, Đăng ký <code>10 lần/60 phút</code>, Toàn trang <code>900 req/phút</code>.</li>
+            <li><strong>Theo Đội/Tác vụ:</strong> Nộp flag <code>8 req/giây/đội</code> (bắt buộc có session đội trước khi đọc body!), thao tác đội <code>20 lần/phút</code>, bình luận sự cố <code>20 lần/5 phút</code>.</li>
+            <li>Vượt ngưỡng trả <code>HTTP 429</code> + <code>Retry-After</code>; hỗ trợ khóa khẩn cấp upload qua <code>WEBSITE_PAUSE_CONTESTANT_UPLOADS</code>.</li>
+          </ul>
+          <div class="def-limit"><strong>Giới hạn:</strong> Bộ đếm nằm trong RAM tiến trình Node.js, không thay thế chống DDoS phân tán ở biên mạng.</div>
+        </article>
+
+        <!-- A2 -->
+        <article class="def-card" data-zone="web">
+          <div class="def-top">
+            <span class="def-code">A2</span>
+            <span class="pill pill-blue">Tầng Website • Auth &amp; CPU</span>
+          </div>
+          <h3>Chống Đoán Mật khẩu &amp; Chống Làm Cạn CPU khi Bcrypt</h3>
+          <div class="def-files">
+            <code>controllers/authController.js</code>
+            <code>models/User.js</code>
+          </div>
+          <ul class="def-list">
+            <li>Khóa tạm tài khoản sau <code>10 lần sai / 15 phút</code> (<code>failedLogins</code>), xóa bộ đếm khi đăng nhập đúng.</li>
+            <li>Giới hạn tối đa <strong>2 tác vụ xác minh mật khẩu <code>bcrypt</code> đồng thời</strong> để kẻ tấn công không gửi hàng loạt login làm nghẽn CPU event-loop.</li>
+            <li>Tái tạo session mới sau khi đăng nhập (chống <em>Session Fixation</em>) và chỉ redirect nội bộ qua <code>safeNext</code> (chống <em>Open Redirect</em>).</li>
+          </ul>
+          <div class="def-limit"><strong>Bảo vệ dữ liệu:</strong> Mật khẩu băm bằng <code>bcrypt</code>, truy vấn SQL dùng placeholder <code>?</code>.</div>
+        </article>
+
+        <!-- A3 -->
+        <article class="def-card" data-zone="web">
+          <div class="def-top">
+            <span class="def-code">A3</span>
+            <span class="pill pill-blue">Tầng Website • Chống CSRF</span>
+          </div>
+          <h3>Chống Giả mạo Yêu cầu Liên trang (CSRF)</h3>
+          <div class="def-files">
+            <code>middlewares/csrf.js</code>
+            <code>app.js</code>
+          </div>
+          <ul class="def-list">
+            <li>Mọi phương thức thay đổi dữ liệu (<code>POST</code>, <code>PUT</code>, <code>DELETE</code>...) bắt buộc kèm <code>_csrf</code> hoặc header <code>x-csrf-token</code> gắn với session hiện tại.</li>
+            <li>Đối chiếu token bằng <code>crypto.timingSafeEqual</code> (chống tấn công đo thời gian), thiếu hoặc sai trả <code>HTTP 403</code>.</li>
+            <li>Nạp parser multipart có kiểm soát trước khi kiểm tra CSRF cho form tải tệp.</li>
+          </ul>
+          <div class="def-limit"><strong>Tác dụng:</strong> Ngăn trang độc hại bên ngoài mượn phiên trình duyệt của thí sinh để nộp cờ bừa hoặc rời đội.</div>
+        </article>
+
+        <!-- A4 -->
+        <article class="def-card" data-zone="web">
+          <div class="def-top">
+            <span class="def-code">A4</span>
+            <span class="pill pill-blue">Tầng Website • Headers &amp; Cookie</span>
+          </div>
+          <h3>Helmet, CSP, Cookie Session &amp; Ràng buộc HTTPS</h3>
+          <div class="def-files">
+            <code>platform/MekoDataCTF_Website/app.js</code>
+          </div>
+          <ul class="def-list">
+            <li>Chỉ tin cậy Reverse Proxy khai báo trong <code>WEBSITE_TRUSTED_PROXIES</code> (chống giả mạo <code>X-Forwarded-For</code> để lách Rate Limit).</li>
+            <li>Bật <strong>Helmet + Content-Security-Policy (CSP)</strong> cùng origin; cookie có <code>httpOnly</code>, <code>sameSite=lax</code>, <code>secure</code>.</li>
+            <li>Giới hạn body JSON <code>20 KB</code>, URL-encoded <code>200 KB</code>; đặt <code>requestTimeout</code> &amp; <code>headersTimeout</code> chống Slowloris.</li>
+          </ul>
+          <div class="def-limit"><strong>Lưu ý:</strong> Cần bật <code>WEBSITE_REQUIRE_HTTPS=1</code> và cấu hình TLS ở proxy thực tế để cưỡng bức HTTPS (trả 403 nếu HTTP).</div>
+        </article>
+
+        <!-- A5 -->
+        <article class="def-card" data-zone="web">
+          <div class="def-top">
+            <span class="def-code">A5</span>
+            <span class="pill pill-blue">Tầng Website • Upload Guard</span>
+          </div>
+          <h3>Chống Cạn kiệt Tài nguyên khi Upload Chậm / Quá lớn</h3>
+          <div class="def-files">
+            <code>helpers/multipart.js</code>
+            <code>incidentService.js</code>
+            <code>writeupService.js</code>
+          </div>
+          <ul class="def-list">
+            <li>Cắt luồng upload nếu tổng thời gian &gt; <code>90 giây</code> hoặc ngưng truyền (idle) &gt; <code>10 giây</code>; tự hủy stream &amp; xóa file tạm khi đứt kết nối.</li>
+            <li>Bằng chứng sự cố: tối đa <code>5 tệp × 2 MiB</code>, chỉ nhận PNG/JPEG/PDF/TXT/LOG (kiểm tra magic bytes/UTF-8), tính SHA-256.</li>
+            <li>Writeup: tối đa <code>25 MiB/tệp</code>, <code>20 bài/đội</code>; tải về ép <code>application/octet-stream</code> + <code>X-Content-Type-Options: nosniff</code>.</li>
+          </ul>
+          <div class="def-limit"><strong>Tác dụng:</strong> Chống làm đầy ổ đĩa, chống XSS qua file upload và chống treo kết nối.</div>
+        </article>
+
+        <!-- A6 -->
+        <article class="def-card" data-zone="web">
+          <div class="def-top">
+            <span class="def-code">A6</span>
+            <span class="pill pill-blue">Tầng Website • RBAC &amp; SQLi</span>
+          </div>
+          <h3>Phân tách Quyền (RBAC) &amp; Chống SQL Injection</h3>
+          <div class="def-files">
+            <code>middlewares/auth.js</code>
+            <code>incidentController.js</code>
+            <code>models/*.js</code>
+          </div>
+          <ul class="def-list">
+            <li>Tách bạch 4 lớp middleware: <code>requireLogin</code>, <code>requireContestant</code>, <code>requireCaptain</code>, <code>requireAdmin</code>.</li>
+            <li>Chống IDOR trên báo cáo sự cố: đội thường chỉ đọc được sự cố của chính đội mình; không khớp trả <code>404</code>.</li>
+            <li>Toàn bộ truy vấn SQLite dùng Prepared Statements <code>db.prepare(...).run/get(...)</code> với tham số <code>?</code>.</li>
+          </ul>
+          <div class="def-limit"><strong>Giới hạn:</strong> Bảo vệ này thuộc Website quản trị; còn dịch vụ trong <code>labs/full_rounds</code> cố ý chứa lỗ hổng để thi CTF!</div>
+        </article>
+
+        <!-- A7 -->
+        <article class="def-card" data-zone="forcad">
+          <div class="def-top">
+            <span class="def-code">A7</span>
+            <span class="pill pill-purple">Tầng ForcAD • Nginx &amp; Docker</span>
+          </div>
+          <h3>Giới hạn Lưu lượng Nginx ForcAD &amp; Cô lập Container</h3>
+          <div class="def-files">
+            <code>nginx/http.conf.template</code>
+            <code>ForcAD-demo/docker-compose.yml</code>
+          </div>
+          <ul class="def-list">
+            <li><strong>Tại endpoint <code>/flags</code>:</strong> Body tối đa <code>10 KB</code>, tối đa <code>10 kết nối/IP</code>, giới hạn <code>2 req/giây/token đội</code> và <code>30 req/giây/IP</code> (vượt trả <code>429</code>).</li>
+            <li><strong>Cô lập mạng:</strong> Cổng Nginx <code>18080</code> chỉ bind vào <code>127.0.0.1</code> của host (bên ngoài không gọi thẳng vào ForcAD được!); mạng <code>bridge-control</code> đặt <code>internal</code>.</li>
+            <li><strong>Hardening Docker:</strong> Giới hạn CPU/RAM/PID, bật <code>no-new-privileges</code>, bỏ quyền <code>NET_RAW</code>, filesystem read-only cho bridge.</li>
+          </ul>
+          <div class="def-limit"><strong>Lưu ý:</strong> Khi nghiệm thu cần chạy <code>docker inspect</code> để xác nhận runtime áp đúng file Compose.</div>
+        </article>
+
+        <!-- A8 -->
+        <article class="def-card" data-zone="lab">
+          <div class="def-top">
+            <span class="def-code">A8</span>
+            <span class="pill pill-green">Tầng VM Lab • SSH &amp; Fail2ban</span>
+          </div>
+          <h3>Chống Brute-Force SSH trên các Máy ảo Đội thi</h3>
+          <div class="def-files">
+            <code>labs/full_rounds/provisioning/trainee-access.yml</code>
+          </div>
+          <ul class="def-list">
+            <li>Cấu hình cứng <code>sshd</code>: <code>LoginGraceTime 20s</code>, <code>MaxAuthTries 3</code>, <code>MaxStartups 10:30:30</code>, <code>MaxSessions 4</code>, cấm mật khẩu rỗng.</li>
+            <li>Cài và kích hoạt <strong>Fail2ban</strong> (jail <code>sshd</code>): nhập sai quá <code>5 lần trong 10 phút</code> sẽ bị khóa IP trong <code>15 phút</code> thông qua <code>nftables-multiport</code>.</li>
+          </ul>
+          <div class="def-limit"><strong>Giới hạn:</strong> Khai báo trong Ansible playbook; chỉ có hiệu lực sau khi bước provisioning chạy hoàn tất trên pool.</div>
+        </article>
+
+        <!-- A9 -->
+        <article class="def-card" data-zone="lab">
+          <div class="def-top">
+            <span class="def-code">A9</span>
+            <span class="pill pill-green">Tầng VM Lab • Apache &amp; Systemd</span>
+          </div>
+          <h3>Chống HTTP Flood &amp; Giới hạn Tài nguyên Dịch vụ trên VM</h3>
+          <div class="def-files">
+            <code>labs/full_rounds/provisioning/playbook.yml</code>
+            <code>topology.yml</code>
+          </div>
+          <ul class="def-list">
+            <li><strong>Apache:</strong> Bật <code>mod_evasive</code> (chặn 10s nếu vượt 30 hit/trang hoặc 150 hit/site trong 1s) + <code>mod_reqtimeout</code>; tối đa 24 worker; systemd giới hạn CPU <code>25%</code>, RAM <code>256 MiB</code>.</li>
+            <li><strong>App Boutique:</strong> Chạy dưới user riêng <code>meko-web</code>, <code>CPUQuota=50%</code>, <code>MemoryMax=512M</code>, <code>TasksMax=48</code>, bật <code>ProtectSystem=strict</code>, <code>NoNewPrivileges</code>.</li>
+          </ul>
+          <div class="def-limit"><strong>Lưu ý:</strong> LAN <code>10.90.0.0/24</code> cho phép các đội tấn công khai thác lỗ hổng của nhau theo đúng luật Attack–Defense, nhưng ngăn làm treo cứng cả VM.</div>
+        </article>
+
+        <!-- A10 -->
+        <article class="def-card" data-zone="lab">
+          <div class="def-top">
+            <span class="def-code">A10</span>
+            <span class="pill pill-amber">Tầng Quản trị • Firewall Policy</span>
+          </div>
+          <h3>Bộ sinh Chính sách <code>nftables</code> Bảo vệ Máy Checker</h3>
+          <div class="def-files">
+            <code>ops/pool_access.py</code>
+          </div>
+          <ul class="def-list">
+            <li>Kiểm tra chặt dải CIDR: cấm trùng lặp (overlap) giữa mạng Đội thi (Team CIDR) và mạng Quản trị (Management CIDR).</li>
+            <li>Sinh chain <code>nftables input</code>: mặc định <strong>DROP toàn bộ kết nối TCP khởi tạo từ dải IP Đội thi vào máy Checker</strong>; chỉ cho phép Management CIDR vào các cổng quản trị chỉ định.</li>
+          </ul>
+          <div class="def-limit"><strong>Rất quan trọng khi bảo vệ LVTN:</strong> <code>pool_access.py</code> là công cụ <em>sinh chính sách ra stdout</em>; người vận hành phải áp dụng và kiểm tra bằng <code>nft list ruleset</code> trên máy đích.</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 3: CHECKER REQUESTS & RPC TRANSPORT -->
+    <section id="checker-flow">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">Giải phẫu hoạt động của Checker từ mã nguồn</div>
+          <h2>3. Checker gửi những Request gì để kiểm tra dịch vụ các đội &amp; Gửi kết quả về đâu?</h2>
+          <p class="sec-desc">
+            Nguyên tắc vàng trong <code>meko_checker.py</code>: <strong>Checker đóng vai khách hàng và nhân viên bình thường, KHÔNG dùng API bí mật riêng và KHÔNG kiểm tra lỗ hổng còn tồn tại</strong> — nhờ vậy đội nào vá lỗ hổng đúng cách mà không làm hỏng tính năng vẫn đạt <code>101 UP</code>!
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Task Request Explorer -->
+      <div class="card" style="margin-bottom:22px;">
+        <h3 style="margin:0 0 14px;font-size:17.5px;">🔍 Trình Soi Request Thực Tế của Checker theo Từng Bài Thi (Click chọn bài &amp; hành động)</h3>
+        <div class="explorer">
+          <div class="task-list" id="taskList">
+            <!-- Populated by JS -->
+          </div>
+          <div style="background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+              <div>
+                <h4 id="expTitle" style="margin:0 0 4px;font-size:17px;"></h4>
+                <div id="expMeta" style="font-size:12.5px;color:var(--muted);"></div>
+              </div>
+              <span class="pill pill-green" id="expProto"></span>
+            </div>
+
+            <div class="action-tabs">
+              <button class="act-tab active" data-act="check" type="button">1. Lệnh CHECK (Kiểm tra tính năng)</button>
+              <button class="act-tab" data-act="put" type="button">2. Lệnh PUT (Đặt cờ đầu Tick)</button>
+              <button class="act-tab" data-act="get" type="button">3. Lệnh GET (Đọc lại cờ cuối Tick)</button>
+            </div>
+
+            <div id="expExplain" style="font-size:14px;margin-bottom:10px;"></div>
+            <pre id="expCode"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- How Checker sends results back to ForcAD -->
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:18px;">📬 Đường truyền Kết quả từ VM Checker về Bộ xử lý điểm ForcAD (6 Chặng Hộp thư RPC + SSH)</h3>
+        <p style="margin:0 0 14px;color:var(--muted);font-size:14px;">
+          Container ForcAD <strong>không kết nối SSH trực tiếp</strong> vào mạng quản trị CyberRangeCZ (để đảm bảo an toàn và tách biệt khóa SSH). Thay vào đó, tín hiệu đi qua cơ chế <strong>Hộp thư tệp JSON nguyên tử (Atomic File RPC Mailbox)</strong> kết hợp <strong>Collector Host</strong>:
+        </p>
+
+        <div class="svg-wrap" style="margin-bottom:16px;">
+          <svg class="diagram" viewBox="0 0 1080 205" width="1080" height="205" xmlns="http://www.w3.org/2000/svg">
+            <!-- Step 1 -->
+            <rect x="10" y="25" width="162" height="150" rx="11" fill="#231c47" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="22" y="49" fill="#c084fc" font-size="12" font-weight="800">1. competition.py</text>
+            <text x="22" y="70" fill="#eef2ff" font-size="12">Gọi CheckerRunner</text>
+            <text x="22" y="90" fill="#9fb0e0" font-size="11.2">.put() / .check() / .get()</text>
+            <text x="22" y="114" fill="#fbbf24" font-size="11">Chạy tiến trình con:</text>
+            <text x="22" y="131" fill="#9fb0e0" font-size="10.8">/checkers/&lt;lab&gt;/&lt;task&gt;.py</text>
+            <text x="22" y="148" fill="#9fb0e0" font-size="10.8">&lt;action&gt; &lt;ip&gt; [key] [flag]</text>
+
+            <line x1="172" y1="100" x2="196" y2="100" stroke="#c084fc" stroke-width="2" marker-end="url(#arr-purple)"/>
+
+            <!-- Step 2 -->
+            <rect x="198" y="25" width="168" height="150" rx="11" fill="#1b264f" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="210" y="49" fill="#38bdf8" font-size="12" font-weight="800">2. forcad_rpc.py</text>
+            <text x="210" y="70" fill="#eef2ff" font-size="12">Ghi Hộp thư Request</text>
+            <text x="210" y="90" fill="#9fb0e0" font-size="11.2">Ghi .tmp → os.replace</text>
+            <text x="210" y="110" fill="#38bdf8" font-size="11">&lt;uuid32&gt;.request.json</text>
+            <text x="210" y="130" fill="#9fb0e0" font-size="10.8">{id, expires (+40s),</text>
+            <text x="210" y="147" fill="#9fb0e0" font-size="10.8"> payload:{task,action,ip..}}</text>
+
+            <line x1="366" y1="100" x2="390" y2="100" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+            <!-- Step 3 -->
+            <rect x="392" y="25" width="174" height="150" rx="11" fill="#16293a" stroke="#34d399" stroke-width="1.8"/>
+            <text x="404" y="49" fill="#34d399" font-size="12" font-weight="800">3. collect_checker.py</text>
+            <text x="404" y="70" fill="#eef2ff" font-size="12">Tiến trình trên Host</text>
+            <text x="404" y="90" fill="#9fb0e0" font-size="11.2">• Khóa collector.lock</text>
+            <text x="404" y="108" fill="#9fb0e0" font-size="11.2">• Duyệt whitelist IP/task</text>
+            <text x="404" y="126" fill="#9fb0e0" font-size="11.2">• 8 worker mở SSH tới</text>
+            <text x="404" y="144" fill="#34d399" font-size="11">  VM Checker (stdin JSON)</text>
+
+            <line x1="566" y1="100" x2="590" y2="100" stroke="#34d399" stroke-width="2" marker-end="url(#arr-green)"/>
+
+            <!-- Step 4 -->
+            <rect x="592" y="25" width="166" height="150" rx="11" fill="#132d2f" stroke="#34d399" stroke-width="1.8"/>
+            <text x="604" y="49" fill="#34d399" font-size="12" font-weight="800">4. agent.py (VM)</text>
+            <text x="604" y="70" fill="#eef2ff" font-size="12">Kiểm tra Dịch vụ Đội</text>
+            <text x="604" y="90" fill="#9fb0e0" font-size="11.2">Gửi HTTP/TCP tới VM đội</text>
+            <text x="604" y="112" fill="#fbbf24" font-size="11">In JSON ra stdout SSH:</text>
+            <text x="604" y="130" fill="#9fb0e0" font-size="10.8">{"status": 101..110,</text>
+            <text x="604" y="147" fill="#9fb0e0" font-size="10.8"> "public":..,"private":..}</text>
+
+            <line x1="758" y1="100" x2="782" y2="100" stroke="#34d399" stroke-width="2" marker-end="url(#arr-green)"/>
+
+            <!-- Step 5 -->
+            <rect x="784" y="25" width="284" height="150" rx="11" fill="#231c47" stroke="#fbbf24" stroke-width="2"/>
+            <text x="798" y="49" fill="#fbbf24" font-size="12" font-weight="800">5. Trả Mã Thoát (Exit Code) về ForcAD</text>
+            <text x="798" y="71" fill="#eef2ff" font-size="11.8">• Collector ghi &lt;uuid32&gt;.response.json</text>
+            <text x="798" y="91" fill="#eef2ff" font-size="11.8">• Wrapper đọc file, xóa sạch hộp thư, rồi:</text>
+            <text x="808" y="111" fill="#38bdf8" font-size="11.3">stdout ← public_message</text>
+            <text x="808" y="129" fill="#c084fc" font-size="11.3">stderr ← private_flag_data (locator)</text>
+            <text x="808" y="149" fill="#34d399" font-size="11.8" font-weight="800">exit(status) → 101 | 102 | 103 | 104 | 110</text>
+          </svg>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã thoát (Exit Code)</th>
+                <th>Tên Trạng thái</th>
+                <th>Ý nghĩa Kỹ thuật khi Checker gặp</th>
+                <th>Tác động lên Cờ &amp; Điểm SLA tại ForcAD</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="pill pill-green">101</span></td>
+                <td><strong>UP</strong></td>
+                <td>Dịch vụ phản hồi đúng mọi bước kiểm tra tính năng; nếu là <code>PUT</code>/<code>GET</code> thì ghi và đọc lại đúng chuỗi cờ.</td>
+                <td>Nếu <code>PUT</code>: Lưu cờ vào bảng <code>Flags</code> &amp; Redis. Nếu <code>Probe/Verify</code>: Không bị trừ điểm SLA (giữ trọn <code>0.10</code>/tick).</td>
+              </tr>
+              <tr>
+                <td><span class="pill pill-rose">102</span></td>
+                <td><strong>CORRUPT</strong></td>
+                <td>Dịch vụ vẫn mở cổng nhưng <strong>không còn giữ đúng cờ</strong> mà Checker đã đặt (đội xóa nhầm DB hoặc làm hỏng nơi lưu cờ).</td>
+                <td>Tính là <strong>1 lượt lỗi kiểm tra</strong> (<code>−0.01</code> SLA ở bước Verify cuối tick) và gạt trạng thái ô dịch vụ sang lỗi.</td>
+              </tr>
+              <tr>
+                <td><span class="pill pill-amber">103</span></td>
+                <td><strong>MUMBLE</strong></td>
+                <td>Dịch vụ trả lời sai HTTP status, sai định dạng JSON/HTML, thiếu nội dung hoặc đội vá lỗi làm hỏng luồng người dùng thật.</td>
+                <td>Nếu ở <code>PUT</code>: Không ghi cờ (và thử đặt lại sau 10s). Nếu ở <code>Probe/Verify</code>: Cộng <code>+1</code> lỗi (<code>−0.01</code> SLA).</td>
+              </tr>
+              <tr>
+                <td><span class="pill pill-rose">104</span></td>
+                <td><strong>DOWN</strong></td>
+                <td>Không thể kết nối TCP/HTTP tới dịch vụ của đội (Connection refused, socket timeout, hoặc trả về HTTP 502/503/504).</td>
+                <td>Gạt ô dịch vụ trên bảng điểm sang <strong>DOWN</strong> (giữ sticky hết tick) và cộng <code>+1</code> lỗi (<code>−0.01</code> SLA cho mỗi lần probe/verify lỗi).</td>
+              </tr>
+              <tr>
+                <td><span class="pill pill-purple">110</span></td>
+                <td><strong>CHECK_FAILED</strong></td>
+                <td>Lỗi hạ tầng kiểm tra (Collector chưa bật, nghẽn SSH tới VM Checker, hoặc hết hạn 40s hộp thư RPC).</td>
+                <td>Báo cho BTC biết lỗi đường truyền checker (tách biệt với <code>104 DOWN</code> để không kết luận oan là đội tự tắt dịch vụ khi audit).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: SCORING ENGINE, SLA, ATTACK & DEFENSE -->
+    <section id="bo-tinh-diem">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">Trọng tâm Phân hệ Cá nhân trong Luận văn</div>
+          <h2>4. Bộ phận Tính điểm Thuộc Phần Nào? Làm sao Biết Cộng Điểm, Trừ Điểm &amp; Tính SLA?</h2>
+          <p class="sec-desc">
+            Giải đáp dứt điểm 4 câu hỏi cốt lõi nhất khi bảo vệ luận văn dựa trên <code>competition.py</code>, <code>scoring.py</code>, <code>attacks.py</code> và <code>routes/scoreboard.js</code>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Question 4.1: ForcAD vs Website -->
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card" style="border-color:var(--purple);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span class="pill pill-purple">BỘ TÍNH ĐIỂM THẬT SỰ (100%)</span>
+            <code>platform/ForcAD-demo/backend/</code>
+          </div>
+          <h3 style="margin:0 0 10px;">⚖️ ForcAD là Bộ Xử Lý &amp; Tính Điểm Duy Nhất</h3>
+          <ul class="def-list">
+            <li><strong>Nơi lưu trữ gốc (Source of Truth):</strong> Cơ sở dữ liệu <strong>PostgreSQL</strong> và bộ nhớ đệm <strong>Redis</strong> bên trong cụm container ForcAD.</li>
+            <li><strong>3 tệp nắm giữ toàn bộ toán học chấm điểm:</strong>
+              <ul>
+                <li><code>lib/flags/judge.py</code> &amp; <code>lib/storage/attacks.py</code>: Nhận cờ từ <code>http_receiver</code> và kiểm tra tính hợp lệ.</li>
+                <li><code>lib/storage/competition.py</code>: Hàm <code>record_attack()</code> ghi nhận chiếm cờ, hàm <code>pump()</code> chốt điểm SLA mỗi tick, và hàm <code>scores()</code> chạy truy vấn SQL tổng hợp điểm.</li>
+                <li><code>lib/storage/scoring.py</code>: Hàm <code>tick_sla_points()</code> và <code>flag_scores()</code> tính tổng điểm cuối cùng &amp; xếp hạng.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card" style="border-color:var(--accent);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span class="pill pill-blue">CỔNG CHUYỂN TIẾP &amp; HIỂN THỊ</span>
+            <code>platform/MekoDataCTF_Website/</code>
+          </div>
+          <h3 style="margin:0 0 10px;">🌐 Website MekoDataCTF KHÔNG Tự Tính Điểm</h3>
+          <ul class="def-list">
+            <li><strong>Khi thí sinh nộp cờ (<code>routes/scoreboard.js</code> dòng 81–136):</strong> Website kiểm tra đăng nhập (<code>sessionTeam</code>), kiểm tra đội không bị ban, kiểm tra mảng ≤ 100 cờ &amp; ≤ 10 KiB, sau đó <strong>lấy <code>session.team.token</code> lưu trên Server</strong> gắn vào header <code>X-Team-Token</code> và gửi <code>PUT http://127.0.0.1:18080/flags/</code> sang ForcAD.</li>
+            <li><strong>Khi hiển thị bảng xếp hạng (<code>arenaService.js</code>):</strong> Website chỉ gọi <code>GET /api/client/tick-status/</code>, <code>/teams/</code>, <code>/arena/</code> của ForcAD để lấy con số <strong>đã tính sẵn</strong>, lọc trường nhạy cảm rồi đẩy qua SSE (<code>/scoreboard/stream</code>) hoặc JSON+ETag.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 4.2: How Checker signal drives SLA -->
+      <div class="card" style="margin-bottom:20px;">
+        <h3 style="margin:0 0 10px;font-size:18px;">⏱️ Cơ chế 1: Làm sao Bộ tính điểm dùng tín hiệu Checker để cộng/trừ điểm duy trì dịch vụ (SLA)?</h3>
+        <div class="callout good" style="margin-top:0;">
+          <strong>Phân biệt cực kỳ quan trọng:</strong>
+          Tín hiệu từ Checker (<code>101 UP</code> / <code>102 CORRUPT</code> / <code>103 MUMBLE</code> / <code>104 DOWN</code>) <strong>KHÔNG cộng hay trừ trực tiếp vào điểm Tấn công/Phòng thủ</strong>, mà quyết định <strong>Điểm SLA của từng Tick</strong> (tối đa <code>0.10</code> điểm/tick). Sau đó tổng SLA tích lũy được <strong>NHÂN trực tiếp</strong> với <code>FlagPoints</code>!
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <h4 style="margin:6px 0 8px;">Nhịp kiểm tra 2 giai đoạn trong 1 Tick (<code>competition.py:pump</code>)</h4>
+            <ol class="def-list">
+              <li><strong>Đầu Tick (<code>phase = preparing</code>):</strong> Đặt trạng thái hiển thị về <code>101 UP</code> và gọi <code>schedule_puts()</code> để Checker chạy lệnh <strong><code>PUT</code></strong> cắm cờ mới lên dịch vụ mọi đội. Chỉ khi <code>PUT</code> trả về <code>101 UP</code>, cờ mới được ghi vào bảng <code>Flags</code>.</li>
+              <li><strong>Giữa Tick (<code>phase = running</code> — 9 lần Sub-probe):</strong> Cứ mỗi <code>probe_seconds</code> (~25–30s), ForcAD gọi <code>run_health_probes()</code> chạy lệnh <strong><code>CHECK</code></strong> cho tất cả dịch vụ của đội. Nếu <em>bất kỳ dịch vụ nào</em> trả mã <code>≠ 101</code>, bảng <code>MekodataTickHealth</code> cộng thêm <code>downs = downs + 1</code>.</li>
+              <li><strong>Cuối Tick (<code>phase = checking</code> — 1 lần Verify chốt):</strong> Chạy hàm <code>verify()</code> gồm cả <strong><code>CHECK</code> + <code>GET</code></strong> (đọc lại đúng lá cờ đã cắm đầu tick). Nếu tất cả dịch vụ đều <code>101</code> thì <code>final_up = True</code> (+0 lỗi); nếu có bất kỳ dịch vụ nào mất cờ (<code>102</code>) hoặc sập (<code>103/104/110</code>) thì cộng thêm <code>+1</code> lỗi.</li>
+            </ol>
+          </div>
+          <div>
+            <h4 style="margin:6px 0 8px;">Công thức chốt SLA trong <code>scoring.py</code></h4>
+            <div class="formula-box">
+              failed_checks = probe_downs + (0 if final_up else 1)<br/>
+              SLA_tick = max(0.00, 0.10 - 0.01 × failed_checks)
+            </div>
+            <ul class="def-list" style="margin-top:10px;">
+              <li><strong>10/10 lượt trong tick đều <code>101 UP</code>:</strong> <code>failed_checks = 0</code> → Đội nhận tối đa <strong><code>+0.10</code> SLA</strong> vào bảng <code>MekodataSLA</code>.</li>
+              <li><strong>Dịch vụ chập chờn lỗi 3 lượt:</strong> <code>failed_checks = 3</code> → Đội chỉ nhận <strong><code>+0.07</code> SLA</strong> cho tick đó (bị hụt 0.03).</li>
+              <li><strong>Đội tắt hẳn dịch vụ để trốn bị khai thác (10 lượt lỗi):</strong> <code>SLA_tick = 0.00</code>. Nếu tắt từ đầu giải, <code>SLA_tích_lũy = 0</code> → <strong>Tổng điểm xếp hạng = FlagPoints × 0 = 0 điểm!</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question 4.3: How Attack (+ points) and Defense (- points) are identified -->
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:18px;">🎯 Cơ chế 2: Làm sao Bộ tính điểm biết Đội nào Tấn công được Cờ để CỘNG điểm &amp; Đội nào Bị Tấn công để TRỪ điểm?</h3>
+        <p style="margin:0 0 14px;color:var(--muted);font-size:14px;">
+          Mấu chốt nằm ở việc <strong>mỗi lá cờ khi sinh ra đã mang "giấy khai sinh" gắn với đội chủ nhà trong bảng <code>Flags</code></strong>, còn <strong>lượt nộp cờ lại mang <code>X-Team-Token</code> của đội đi cướp</strong>. Hãy xem sơ đồ đối chiếu khóa ngoại dưới đây:
+        </p>
+
+        <div class="svg-wrap" style="margin-bottom:18px;">
+          <svg class="diagram" viewBox="0 0 1080 275" width="1080" height="275" xmlns="http://www.w3.org/2000/svg">
+            <!-- Box 1: Birth of a Flag -->
+            <rect x="14" y="18" width="318" height="238" rx="13" fill="#182246" stroke="#34d399" stroke-width="2"/>
+            <text x="30" y="46" fill="#34d399" font-size="13" font-weight="800">BƯỚC A: KHI SINH CỜ ĐẦU TICK (PUT)</text>
+            <text x="30" y="68" fill="#9fb0e0" font-size="11.8">ForcAD sinh cờ &amp; cắm lên máy Đội 2 (team_id=2):</text>
+            <rect x="28" y="82" width="290" height="106" rx="9" fill="#090d1a" stroke="#28366e"/>
+            <text x="40" y="103" fill="#fbbf24" font-size="12" font-weight="800">Bảng PostgreSQL: Flags</text>
+            <text x="40" y="123" fill="#eef2ff" font-size="11.5" font-family="monospace">id      = 509</text>
+            <text x="40" y="141" fill="#fb7185" font-size="11.5" font-family="monospace" font-weight="700">team_id = 2   ← CHỦ SỞ HỮU (Nạn nhân)</text>
+            <text x="40" y="159" fill="#eef2ff" font-size="11.5" font-family="monospace">task_id = 4   (jwt) | round = 7 (Tick 7)</text>
+            <text x="40" y="177" fill="#34d399" font-size="11.2" font-family="monospace">flag    = "MekoDataCTF{9A7F...K2P}"</text>
+            <text x="30" y="214" fill="#9fb0e0" font-size="11.5">→ Nhìn chuỗi cờ, ForcAD biết ngay cờ này của</text>
+            <text x="30" y="232" fill="#fb7185" font-size="12" font-weight="800">  Đội 2 (team_id = 2), bài số 4, sinh ở Tick 7!</text>
+
+            <line x1="332" y1="136" x2="372" y2="136" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+
+            <!-- Box 2: Flag Submission & 6 Gates -->
+            <rect x="374" y="18" width="346" height="238" rx="13" fill="#231c47" stroke="#c084fc" stroke-width="2"/>
+            <text x="390" y="46" fill="#c084fc" font-size="13" font-weight="800">BƯỚC B: KHI ĐỘI 1 NỘP CỜ (JUDGE)</text>
+            <text x="390" y="68" fill="#38bdf8" font-size="11.8" font-weight="700">1. X-Team-Token → tra bảng Teams → attacker_id = 1</text>
+            <text x="390" y="88" fill="#fb7185" font-size="11.8" font-weight="700">2. Chuỗi cờ → tra bảng Flags → victim_id = flag.team_id = 2</text>
+            <rect x="388" y="100" width="318" height="106" rx="9" fill="#090d1a" stroke="#4c3575"/>
+            <text x="400" y="120" fill="#fbbf24" font-size="11.8" font-weight="800">6 Chốt kiểm tra (attacks.py &amp; record_attack):</text>
+            <text x="400" y="138" fill="#eef2ff" font-size="11.2">✓ Vòng thi đang chạy &amp; Đội 1 không bị ban</text>
+            <text x="400" y="155" fill="#eef2ff" font-size="11.2">✓ Chuỗi cờ tồn tại trong bảng Flags</text>
+            <text x="400" y="172" fill="#eef2ff" font-size="11.2">✓ flag.team_id (2) ≠ attacker_id (1) (Không tự nộp!)</text>
+            <text x="400" y="189" fill="#eef2ff" font-size="11.2">✓ current_tick - flag.round == 0 (Cờ đúng Tick 7)</text>
+            <text x="390" y="226" fill="#34d399" font-size="11.5" font-weight="700">→ Ghi vào bảng StolenFlags(attacker_id=1, flag_id=509)</text>
+            <text x="390" y="243" fill="#9fb0e0" font-size="11">  (UNIQUE constraint chặn nộp trùng / nộp đồng thời)</text>
+
+            <line x1="720" y1="136" x2="760" y2="136" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#arr-green)"/>
+
+            <!-- Box 3: SQL Aggregation -->
+            <rect x="762" y="18" width="304" height="238" rx="13" fill="#132d2f" stroke="#fbbf24" stroke-width="2"/>
+            <text x="778" y="46" fill="#fbbf24" font-size="13" font-weight="800">BƯỚC C: CỘNG &amp; TRỪ ĐIỂM (scores)</text>
+            <text x="778" y="70" fill="#34d399" font-size="12" font-weight="800">➕ CỘNG ĐIỂM ĐỘI TẤN CÔNG (steals):</text>
+            <text x="778" y="90" fill="#eef2ff" font-size="11.5">Đếm n = số đội chiếm flag_id=509.</text>
+            <text x="778" y="108" fill="#eef2ff" font-size="11.5">Mỗi đội trong StolenFlags nhận:</text>
+            <text x="790" y="127" fill="#34d399" font-size="12.5" font-family="monospace" font-weight="800">+ 30.0 / n  điểm Attack</text>
+
+            <text x="778" y="156" fill="#fb7185" font-size="12" font-weight="800">➖ TRỪ ĐIỂM ĐỘI BỊ TẤN CÔNG (losses):</text>
+            <text x="778" y="176" fill="#eef2ff" font-size="11.5">JOIN Flags.id = StolenFlags.flag_id</text>
+            <text x="778" y="194" fill="#eef2ff" font-size="11.5">Đội chủ cờ (Flags.team_id = 2) bị trừ:</text>
+            <text x="790" y="213" fill="#fb7185" font-size="12.5" font-family="monospace" font-weight="800">− 30 điểm / 1 cờ riêng biệt bị lộ</text>
+            <text x="778" y="238" fill="#9fb0e0" font-size="11">(Dù 1 hay 4 đội cùng lấy flag 509, Đội 2 chỉ −30 đúng 1 lần!)</text>
+          </svg>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <h4 style="margin:0 0 8px;">Truy vấn SQL thật trong <code>competition.py</code> (dòng 863–896)</h4>
+            <pre>WITH capture_counts AS (
+  -- Đếm xem mỗi lá cờ bị bao nhiêu đội chiếm (cc.n)
+  SELECT sf.flag_id, COUNT(*) AS n
+  FROM StolenFlags sf JOIN lab_flags lf ON lf.flag_id = sf.flag_id
+  GROUP BY sf.flag_id
+),
+steals AS (
+  -- CỘNG ĐIỂM cho đội tấn công (sf.attacker_id)
+  SELECT sf.attacker_id AS team_id,
+         COUNT(*) AS flags,
+         SUM(30.0 / cc.n) AS points
+  FROM StolenFlags sf JOIN capture_counts cc ON cc.flag_id = sf.flag_id
+  GROUP BY sf.attacker_id
+),
+losses AS (
+  -- Đếm số lá cờ RIÊNG BIỆT mà chủ cờ (f.team_id) bị lộ
+  SELECT f.team_id, COUNT(*) AS flags
+  FROM Flags f JOIN capture_counts cc ON cc.flag_id = f.id
+  GROUP BY f.team_id
+)
+SELECT t.id, t.name,
+       COALESCE(st.points, 0)      AS attack_raw,
+       -30 * COALESCE(ls.flags, 0) AS defense_raw,
+       COALESCE(sl.n, 0)           AS sla
+FROM Teams t ...</pre>
+          </div>
+          <div>
+            <h4 style="margin:0 0 8px;">Công thức Tổng hợp Xếp hạng (<code>scoring.py:flag_scores</code>)</h4>
+            <div class="formula-box">
+              FlagPoints = 2400 + attack_raw + defense_raw<br/>
+              Total_Score = FlagPoints × SLA_tích_lũy
+            </div>
+            <ul class="def-list" style="margin-top:12px;">
+              <li><strong>Điểm khởi tạo <code>2400</code>:</strong> Đảm bảo khi một đội mới vào trận bị mất vài lá cờ đầu tiên (mỗi lá <code>−30</code>), <code>FlagPoints</code> vẫn dương để nhân với <code>SLA</code> phản ánh đúng nỗ lực duy trì dịch vụ.</li>
+              <li><strong>Bảo toàn tổng quỹ điểm mỗi lá cờ (Zero-inflation):</strong> Một lá cờ bị lộ luôn lấy đi của chủ nhà <code>−30</code> điểm và phát ra tổng cộng đúng <code>+30</code> điểm chia đều cho các đội khai thác thành công ($n_f=1 \Rightarrow +30$; $n_f=2 \Rightarrow +15$/đội; $n_f=3 \Rightarrow +10$/đội).</li>
+              <li><strong>Chống Deadlock &amp; Race Condition:</strong> Khi 2 đội nộp cờ cùng lúc ở micro-giây, <code>record_attack()</code> khóa hàng <code>TeamTasks</code> theo thứ tự tăng dần <code>ORDER BY team_id FOR UPDATE</code> và dùng <code>ON CONFLICT DO NOTHING</code> trên <code>StolenFlags</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: INTERACTIVE SCORING SIMULATOR & DEFENSE Q&A -->
+    <section id="mo-phong">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">Trải nghiệm Trực quan &amp; Ôn tập Bảo vệ Luận văn</div>
+          <h2>5. Phòng Mô Phỏng Tính Điểm Tương Tác &amp; Bộ Câu Hỏi Hội Đồng Thường Hỏi</h2>
+          <p class="sec-desc">
+            Thử bật/tắt các đội chiếm cờ của Đội 2 và kéo thanh trượt số lỗi Checker trong tick để thấy rõ công thức của ForcAD vận hành theo thời gian thực.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Simulator -->
+      <div class="card" style="margin-bottom:24px;">
+        <h3 style="margin:0 0 14px;font-size:18px;">🧮 Mô phỏng Trực tiếp: Cờ <code>Flag #509</code> thuộc sở hữu của <strong>Đội 2 (Chủ nhà)</strong> ở Tick 1</h3>
+        <div class="sim-controls">
+          <div class="sim-box">
+            <strong style="display:block;margin-bottom:8px;color:var(--emerald);">1. Chọn các đội tấn công nộp đúng Flag #509:</strong>
+            <label class="check-row"><input type="checkbox" class="sim-att" value="1" checked /> <strong>Đội 1</strong> khai thác &amp; nộp Flag #509</label>
+            <label class="check-row"><input type="checkbox" class="sim-att" value="3" /> <strong>Đội 3</strong> cũng khai thác &amp; nộp Flag #509</label>
+            <label class="check-row"><input type="checkbox" class="sim-att" value="4" /> <strong>Đội 4</strong> cũng khai thác &amp; nộp Flag #509</label>
+            <div style="margin-top:10px;font-size:12.5px;color:var(--muted);" id="simShareNote"></div>
+          </div>
+
+          <div class="sim-box">
+            <strong style="display:block;margin-bottom:8px;color:var(--accent);">2. Số lượt Checker báo lỗi (≠ 101 UP) trong Tick 1:</strong>
+            <div style="margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;">
+                <span>Số lỗi Checker của <strong>Đội 1</strong>:</span>
+                <strong id="err1Lbl">0 / 10 lỗi (SLA = 0.10)</strong>
+              </div>
+              <input type="range" id="err1" min="0" max="10" value="0" />
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;">
+                <span>Số lỗi Checker của <strong>Đội 2 (Chủ cờ)</strong>:</span>
+                <strong id="err2Lbl">2 / 10 lỗi (SLA = 0.08)</strong>
+              </div>
+              <input type="range" id="err2" min="0" max="10" value="2" />
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hạng</th>
+                <th>Đội thi</th>
+                <th>Điểm gốc</th>
+                <th>Attack Raw (+30/n<sub>f</sub>)</th>
+                <th>Defense Raw (−30/cờ mất)</th>
+                <th>FlagPoints</th>
+                <th>SLA tích lũy</th>
+                <th>Total Score (FlagPoints × SLA)</th>
+              </tr>
+            </thead>
+            <tbody id="simTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Defense Q&A -->
+      <h3 style="margin:0 0 12px;font-size:18.5px;">🎓 6 Câu hỏi "Xoáy" của Hội đồng &amp; Đáp án Chuẩn xác từ Mã nguồn</h3>
+
+      <details class="qa" open>
+        <summary>1. Nếu đội thi vá lỗ hổng (ví dụ thêm CSRF token hoặc chặn Path Traversal), Checker của em có chấm đội đó bị DOWN/MUMBLE không?</summary>
+        <div class="qa-body">
+          <strong>Trả lời: Không, đội vá đúng vẫn được <code>101 UP</code>!</strong><br/>
+          Trong <code>meko_checker.py</code>, Checker được thiết kế chỉ kiểm tra <em>hành vi nghiệp vụ hợp lệ</em> chứ không khai thác lỗ hổng. Ví dụ ở bài <code>Csrf</code> (dòng 174–178), trước khi gửi <code>POST /account/update</code>, Checker đọc trang <code>GET /account</code> và dùng Regex tìm thẻ <code>&lt;input name="csrf_token" value="..."&gt;</code>: nếu đội thi đã vá lỗ hổng bằng cách thêm CSRF token vào form, Checker tự động lấy token đó gửi kèm như người dùng thật! Chỉ khi đội vá ẩu làm hỏng luôn chức năng cập nhật hồ sơ của người dùng bình thường thì mới bị <code>103 MUMBLE</code>.
+        </div>
+      </details>
+
+      <details class="qa">
+        <summary>2. Tại sao trình duyệt thí sinh gửi cờ lên Website mà không thể giả mạo mình là đội khác để phá hoặc cộng điểm nhầm?</summary>
+        <div class="qa-body">
+          <strong>Trả lời: Vì định danh đội và <code>X-Team-Token</code> hoàn toàn nằm ở phía Server!</strong><br/>
+          Ở <code>routes/scoreboard.js</code> (dòng 81–110), payload trình duyệt gửi lên <code>POST /scoreboard/submit</code> chỉ có mảng chuỗi <code>{"flags": [...]}</code> (kèm CSRF token của phiên). Backend Website tự truy xuất đội từ phiên đăng nhập đã xác thực trên server (<code>const session = sessionTeam(req)</code>), lấy <code>session.team.token</code> trong SQLite để gắn vào header <code>X-Team-Token</code> khi gọi nội bộ tới <code>127.0.0.1:18080/flags/</code>. Hơn nữa, cổng <code>18080</code> của Nginx ForcAD chỉ bind vào <code>127.0.0.1</code> trên host nên thí sinh bên ngoài không thể gọi thẳng API ForcAD.
+        </div>
+      </details>
+
+      <details class="qa">
+        <summary>3. Khi một đội nộp một chuỗi cờ lên ForcAD, làm sao ForcAD biết lá cờ đó lấy từ máy của đội nào để trừ điểm đội đó?</summary>
+        <div class="qa-body">
+          <strong>Trả lời: Nhờ bản ghi gốc trong bảng <code>Flags</code> được tạo từ bước <code>PUT</code> đầu tick!</strong><br/>
+          Mỗi đầu tick, hàm <code>put_flag()</code> trong <code>competition.py</code> sinh một chuỗi cờ ngẫu nhiên 30 ký tự duy nhất cho từng cặp <code>(team_id, task_id, tick)</code> và sau khi Checker đặt thành công (<code>101 UP</code>), nó lưu bản ghi <code>(id, team_id, task_id, round, flag)</code> vào bảng <code>Flags</code> (và cache Redis). Khi đội tấn công nộp chuỗi cờ đó kèm <code>X-Team-Token</code>, ForcAD dùng <code>X-Team-Token</code> để biết <code>attacker_id</code> (đội được cộng điểm), và tra chuỗi cờ trong bảng <code>Flags</code> để lấy <code>flag.team_id</code> — chính là chủ sở hữu lá cờ (đội bị trừ <code>−30</code> điểm phòng thủ).
+        </div>
+      </details>
+
+      <details class="qa">
+        <summary>4. Nếu một đội vừa vào thi đã rút cáp mạng hoặc tắt dịch vụ Web/Crypto để không ai lấy được cờ của mình thì sao?</summary>
+        <div class="qa-body">
+          <strong>Trả lời: Đội đó sẽ bị nhân hệ số <code>SLA = 0</code> và xếp chót bảng!</strong><br/>
+          Mỗi tick có các lượt sub-probe <code>CHECK</code> định kỳ (~25–30s/lần) và 1 lượt <code>verify</code> (<code>CHECK + GET</code>) cuối tick. Mỗi lượt thất bại trừ <code>0.01</code> trên quỹ <code>0.10</code> SLA của tick. Nếu đội tắt dịch vụ, <code>SLA_tick = 0.00</code> (và Cờ đầu tick cũng không đặt được). Vì công thức tổng là <code>Total Score = FlagPoints × SLA_tích_lũy</code>, việc tắt dịch vụ làm <code>SLA</code> sụt nghiêm trọng, kéo toàn bộ điểm <code>FlagPoints</code> (kể cả 2400 điểm gốc và điểm đi cướp được) xuống theo cấp số nhân.
+        </div>
+      </details>
+
+      <details class="qa">
+        <summary>5. Tệp báo cáo <code>PHAN_TICH_BAO_VE_MANG_VA_MALWARE.txt</code> nói gì về kiểm tra Magic Bytes so với ClamAV?</summary>
+        <div class="qa-body">
+          <strong>Trả lời: Phân tách rất rạch ròi 2 khái niệm!</strong><br/>
+          Kiểm tra phần mở rộng + <em>magic bytes</em> trong <code>writeupService.js</code> và <code>incidentService.js</code> chỉ giúp xác nhận tệp đúng định dạng cho phép (PNG, JPEG, PDF, ZIP...), <strong>không phải là quét mã độc</strong> (vì mã độc có thể nhúng trong PDF hoặc archive hợp lệ). Do đó bản cập nhật 24/11/2026 bổ sung <code>malwareScanner.js</code> truyền luồng byte qua TCP <code>zINSTREAM</code> tới <code>clamd</code> (<code>127.0.0.1:3310</code>) theo cơ chế <strong>Fail-Closed</strong>: phát hiện virus trả <code>HTTP 422</code>, còn <code>clamd</code> chưa bật hoặc lỗi trả <code>HTTP 503</code> chứ tuyệt đối không lưu tệp chưa qua kiểm dịch.
+        </div>
+      </details>
+
+      <details class="qa">
+        <summary>6. Có những giới hạn nào trong báo cáo bảo vệ mạng mà em cần chủ động nói trung thực trước Hội đồng?</summary>
+        <div class="qa-body">
+          <strong>Trả lời (Mục C của báo cáo):</strong>
+          <ul class="def-list" style="margin-top:6px;">
+            <li>Rate limit ở Express (<code>traffic.js</code>) và Nginx ForcAD là bảo vệ tầng ứng dụng, không thay thế thiết bị chống DDoS tầng mạng/ISP.</li>
+            <li>Các tệp Ansible (<code>trainee-access.yml</code>, <code>playbook.yml</code>), <code>docker-compose.yml</code> và script <code>ops/pool_access.py</code> là mã khai báo/sinh chính sách; khi vận hành thật phải kiểm tra trạng thái runtime (<code>systemctl</code>, <code>nft list ruleset</code>, cổng <code>3310</code> của <code>clamd</code>).</li>
+            <li>Các dịch vụ trong <code>labs/full_rounds</code> là mục tiêu thi đấu CTF nên cố ý có lỗ hổng theo đề bài; hàng rào trên VM lab (Fail2ban SSH, systemd CPU/RAM quota, <code>mod_evasive</code>) dùng để giữ ổn định hạ tầng máy ảo chứ không chặn thí sinh khai thác bài thi.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    // 1. Scroll Progress Bar
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / ((h.scrollHeight - h.clientHeight) || 1)) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+    });
+
+    // 2. Dark / Light Theme Toggle
+    const themeBtn = document.getElementById('themeToggle');
+    themeBtn.addEventListener('click', () => {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      themeBtn.textContent = next === 'dark' ? '☀️ Giao diện Sáng' : '🌙 Giao diện Tối';
+    });
+
+    // 3. Interactive Architecture Node Inspector
+    const NODE_INFO = {
+      browser: {
+        badge: 'Đang chọn: Trình duyệt Thí sinh',
+        file: 'views/scoreboard.ejs • public/scoreboard-ui/',
+        text: '<strong>Giao diện người chơi:</strong> Chỉ gửi danh sách chuỗi cờ <code>{"flags": [...]}</code> kèm CSRF token lên Website và nhận luồng điểm trực tiếp qua SSE (<code>/scoreboard/stream</code>). Trình duyệt hoàn toàn không biết <code>X-Team-Token</code> của ForcAD.'
+      },
+      website: {
+        badge: 'Đang chọn: Website MekoDataCTF',
+        file: 'platform/MekoDataCTF_Website/routes/scoreboard.js • app.js',
+        text: '<strong>Cổng xác thực, chống flood &amp; hiển thị:</strong> Áp dụng 6 lớp bảo vệ (Rate limit 8 req/s/đội, Bcrypt slot, CSRF timingSafeEqual, Helmet CSP, Multipart timeout). Khi nộp cờ, Website lấy <code>session.team.token</code> ở phía Server để chuyển tiếp sang ForcAD. <strong>Website không tự cộng hay trừ điểm.</strong>'
+      },
+      clamav: {
+        badge: 'Đang chọn: ClamAV Malware Scanner',
+        file: 'services/malwareScanner.js • clamav-compose.yml',
+        text: '<strong>Chốt kiểm dịch tệp tải lên (Fail-Closed):</strong> Mọi tệp Writeup và bằng chứng sự cố đều được stream từng khung 64KB qua lệnh <code>zINSTREAM</code> tới <code>127.0.0.1:3310</code> trước khi lưu. Phát hiện mã độc trả <code>HTTP 422</code>; nếu dịch vụ <code>clamd</code> tắt hoặc timeout trả <code>HTTP 503</code>.'
+      },
+      forcad: {
+        badge: 'Đang chọn: ForcAD Engine (Bộ Tính Điểm)',
+        file: 'platform/ForcAD-demo/backend/lib/storage/competition.py • scoring.py',
+        text: '<strong>Bộ xử lý điểm duy nhất (100%):</strong> Điều phối chu kỳ tick (<code>pump()</code>), sinh cờ ngẫu nhiên, gọi Checker cắm/kiểm tra cờ, chấm cờ đối kháng qua <code>Judge</code> &amp; <code>record_attack()</code>, tính điểm Attack (+30/n<sub>f</sub>), Defense (−30) và SLA (0.10 − 0.01×lỗi).'
+      },
+      db: {
+        badge: 'Đang chọn: PostgreSQL & Redis',
+        file: 'Flags • StolenFlags • MekodataSLA • MekodataTickHealth',
+        text: '<strong>Kho dữ liệu gốc của cuộc thi:</strong> Bảng <code>Flags</code> giữ mối liên kết giữa chuỗi cờ và đội chủ nhà (<code>team_id</code>); bảng <code>StolenFlags</code> ghi nhận đội tấn công (<code>attacker_id</code>) với ràng buộc duy nhất chống nộp trùng; <code>MekodataSLA</code> lưu điểm duy trì dịch vụ từng tick.'
+      },
+      collector: {
+        badge: 'Đang chọn: RPC Mailbox & Collector Host',
+        file: 'checkers/_shared/forcad_rpc.py • collect_checker.py',
+        text: '<strong>Cầu nối cách ly Container ↔ Sandbox:</strong> Wrapper trong ForcAD ghi tệp <code>.request.json</code>; <code>collect_checker.py</code> trên Host kiểm tra whitelist IP/task, dùng 8 luồng mở SSH sang VM Checker, nhận JSON rồi ghi <code>.response.json</code>. Wrapper trả mã thoát <code>101..110</code> về ForcAD.'
+      },
+      vmchecker: {
+        badge: 'Đang chọn: VM Checker trong CyberRangeCZ',
+        file: 'labs/full_rounds/checker/agent.py • meko_checker.py',
+        text: '<strong>Máy kiểm tra tin cậy bên trong Pool:</strong> Nhận lệnh JSON qua stdin SSH và trực tiếp gửi HTTP/TCP request tới dịch vụ của các đội thi để thực hiện <code>CHECK</code>, <code>PUT</code>, <code>GET</code>. Được bảo vệ bởi chính sách <code>nftables</code> chặn kết nối ngược từ dải IP đội thi.'
+      },
+      vmteam: {
+        badge: 'Đang chọn: Các VM Đội thi (team1..team10)',
+        file: 'labs/full_rounds/provisioning/playbook.yml • trainee-access.yml',
+        text: '<strong>Môi trường thi đấu đối kháng:</strong> Chạy các dịch vụ mục tiêu (Web Boutique, Pwn/Rev, Crypto). Cho phép tấn công chéo qua LAN <code>10.90.0.0/24</code> nhưng được bảo vệ hạ tầng bằng Fail2ban SSH, Apache <code>mod_evasive</code> và giới hạn <code>systemd</code> CPU/RAM.'
+      }
+    };
+
+    document.querySelectorAll('.arch-node').forEach(g => {
+      g.addEventListener('click', () => {
+        const info = NODE_INFO[g.dataset.node];
+        if (!info) return;
+        document.getElementById('niBadge').textContent = info.badge;
+        document.getElementById('niFile').textContent = info.file;
+        document.getElementById('niText').innerHTML = info.text;
+      });
+    });
+
+    // 4. Filter & Search Defense Cards (A1-A10)
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const searchInput = document.getElementById('defSearch');
+    let activeZone = 'all';
+
+    function applyFilter() {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll('.def-card').forEach(card => {
+        const zoneOk = activeZone === 'all' || card.dataset.zone === activeZone;
+        const textOk = !q || card.textContent.toLowerCase().includes(q);
+        card.style.display = (zoneOk && textOk) ? 'flex' : 'none';
+      });
+    }
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeZone = btn.dataset.zone;
+        applyFilter();
+      });
+    });
+    searchInput.addEventListener('input', applyFilter);
+
+    // 5. Interactive Checker Request Explorer Data
+    const TASKS = [
+      {
+        id: 'health',
+        name: '0. Bước chung: Health Check',
+        round: 'Vòng 1 • Web Boutique',
+        proto: 'HTTP GET',
+        meta: 'Tệp: labs/full_rounds/checker/meko_checker.py (Service.health, dòng 114–127)',
+        check: {
+          explain: 'Chạy đầu tiên ở mọi lệnh CHECK và PUT của 4 bài Web để xác nhận dịch vụ đúng định danh đội và trang chủ hoạt động:',
+          code: `GET /health HTTP/1.1
+User-Agent: Mozilla/5.0 (...ngẫu nhiên Chrome/Firefox/Safari...)
+Origin: http://10.90.0.11:8080
+
+# Kỳ vọng HTTP 200 JSON:
+{"status": "ok", "service": "meko-boutique", "team": "team1"}
+
+GET / HTTP/1.1
+# Kỳ vọng HTTP 200 chứa chuỗi "Meko Boutique"
+# (Nếu từ chối kết nối / HTTP 502-504 -> 104 DOWN; sai JSON/team -> 103 MUMBLE)`
+        },
+        put: {
+          explain: 'Trước khi đặt cờ (PUT) cho bất kỳ bài Web nào, Checker luôn gọi service.health() trước để chắc chắn máy đội đang chạy đúng ứng dụng.',
+          code: `# Luồng trong meko_checker.py (dòng 311-314):
+service.health()               # Kiểm tra /health và /
+public, secret = service.put(flag)
+return {"status": 101, "public": json.dumps(public), "private": json.dumps(secret)}`
+        },
+        get: {
+          explain: 'Ở bước GET cuối tick, Checker đi thẳng vào tài khoản/dữ liệu đã lưu trong private_flag_data để đọc lại cờ nhanh và chính xác.',
+          code: `# Luồng trong meko_checker.py (dòng 315-317):
+service.get(json.loads(private), flag)
+# Nếu HTTP != 200 hoặc chuỗi flag không xuất hiện trong response.text -> 102 CORRUPT!`
+        }
+      },
+      {
+        id: 'csrf',
+        name: '1. Web: CSRF (Hồ sơ hội viên)',
+        round: 'Vòng 1 • meko_checker.py',
+        proto: 'HTTP Cookie + Form',
+        meta: 'Lớp Csrf(Service) — dòng 167–197 • Hỗ trợ đội tự thêm csrf_token khi vá lỗi!',
+        check: {
+          explain: 'Đăng ký khách hàng ngẫu nhiên, đăng nhập lấy Cookie phiên, mở trang /account (tự trích csrf_token nếu đội đã vá!), cập nhật hồ sơ bằng chuỗi marker ngẫu nhiên rồi đọc lại:',
+          code: `1) POST /register  (username=khach-<hex>, password=<random>, ...)  -> Kỳ vọng 302
+2) POST /login     (username=..., password=...)                    -> Kỳ vọng 302 + Set-Cookie
+3) GET  /account                                                   -> Kỳ vọng 200
+   # Nếu trang có <input name="csrf_token" value="...">, Checker tự động lấy gửi kèm!
+4) POST /account/update (name=meko-<hex>, address=meko-<hex>, [csrf_token]) -> Kỳ vọng 302
+5) GET  /account   -> Kiểm tra chuỗi "meko-<hex>" có được lưu trên trang không.`
+        },
+        put: {
+          explain: 'Tạo tài khoản khách hàng mới và ghi chuỗi FLAG thật của tick hiện tại vào trường name & address của hồ sơ hội viên:',
+          code: `1) POST /register & POST /login -> tạo tài khoản mới (u, p)
+2) GET  /account -> POST /account/update (name="MekoDataCTF{...}", address="MekoDataCTF{...}")
+3) GET  /account -> Xác nhận có mặt chuỗi Flag.
+# Trả về cho ForcAD lưu vào bảng Flags:
+public  = {"account": u}
+private = {"u": u, "p": p}   # Lưu bí mật để cuối tick đăng nhập đọc lại!`
+        },
+        get: {
+          explain: 'Dùng lại thông tin đăng nhập (u, p) trong private_flag_data để đăng nhập và kiểm tra cờ còn nguyên trong hồ sơ không:',
+          code: `1) POST /login (username=private["u"], password=private["p"]) -> Nếu thất bại trả 102 CORRUPT
+2) GET  /account -> Kiểm tra chuỗi "MekoDataCTF{...}" có trong HTML trả về không.
+   # Còn nguyên -> 101 UP | Bị xóa/sửa -> 102 CORRUPT`
+        }
+      },
+      {
+        id: 'path_traversal',
+        name: '2. Web: Path Traversal (Outfits)',
+        round: 'Vòng 1 • meko_checker.py',
+        proto: 'HTTP Multipart JSON',
+        meta: 'Lớp PathTraversal(Service) — dòng 199–236 • Kiểm tra cả chiều hợp lệ lẫn từ chối JSON rác',
+        check: {
+          explain: 'Tải lên tệp manifest outfit.json hợp lệ tham chiếu tới lookbook.txt, kiểm tra nội dung xem trước, và gửi thử dữ liệu sai định dạng để đảm bảo đội không trả 200 giả:',
+          code: `1) POST /register & POST /login
+2) POST /outfits/new (Content-Type: multipart/form-data)
+   file "outfit.json": {"name":"Bo phoi ...", "preview_file":"lookbook.txt", "stylist_note":"meko-<hex>"}
+   -> Kỳ vọng HTTP 200 có từ "linen" (nội dung lookbook.txt) và link href="/outfits/<32-hex>"
+3) GET  /outfits/<token_32_hex> -> Kỳ vọng HTTP 200 chứa "meko-<hex>"
+4) POST /outfits/new với nội dung b"not-json" -> Kỳ vọng HTTP 400 (chống trả 200 giả mạo!)`
+        },
+        put: {
+          explain: 'Đặt chuỗi FLAG vào trường stylist_note của bộ phối đồ mới và lưu lại mã token 32 ký tự hex:',
+          code: `POST /outfits/new -> outfit.json có "stylist_note": "MekoDataCTF{...}"
+GET  /outfits/<token> -> Xác nhận đọc được Flag
+# Trả về cho ForcAD:
+public  = {"token": token}
+private = {"u": u, "p": p, "id": token}`
+        },
+        get: {
+          explain: 'Đăng nhập lại đúng chủ sở hữu bộ phối đồ và truy cập lại đường dẫn /outfits/<id>:',
+          code: `1) POST /login (private["u"], private["p"])
+2) GET  /outfits/<private["id"]>
+   -> Phải trả HTTP 200 và còn nguyên chuỗi "MekoDataCTF{...}" (nếu mất -> 102 CORRUPT).`
+        }
+      },
+      {
+        id: 'jwt',
+        name: '3. Web: JWT (Ưu đãi VIP)',
+        round: 'Vòng 1 • meko_checker.py',
+        proto: 'HTTP Staff + Member',
+        meta: 'Lớp Jwt(Service) — dòng 238–271 • Kiểm tra phân quyền 403 trước khi cấp hạng VIP',
+        check: {
+          explain: 'Phối hợp 2 phiên độc lập (Nhân viên quầy & Khách hàng): kiểm tra khách thường bị chặn 403, sau khi nhân viên nâng hạng mới xem được mã ưu đãi VIP:',
+          code: `1) [Nhân viên] POST /staff/login (password=staff_password) -> 302
+2) [Nhân viên] POST /staff/vip   (code="meko-<hex>")       -> 302 Location: /staff/vip/offers/<id>
+3) [Khách mới] POST /register & POST /login
+4) [Khách mới] GET  /member/benefits -> BẮT BUỘC trả HTTP 403 (chưa phải VIP!)
+5) [Nhân viên] POST /staff/vip/members (username=khach)    -> 302 (Cấp hạng VIP)
+6) [Khách mới] POST /login (đăng nhập lại nhận JWT/phiên mới)
+7) [Khách mới] GET  /member/benefits & GET /member/offers/<id> -> HTTP 200 chứa "meko-<hex>"`
+        },
+        put: {
+          explain: 'Nhân viên tạo ưu đãi VIP chứa chuỗi FLAG thật, cấp hạng VIP cho một tài khoản khách hàng mới tạo:',
+          code: `POST /staff/vip (code="MekoDataCTF{...}") -> nhận offer_id
+Tạo khách (u, p) -> Cấp hạng VIP -> Khách đọc thử GET /member/offers/<offer_id>
+# Trả về cho ForcAD:
+public  = {"offer_id": offer_id}
+private = {"u": u, "p": p, "id": offer_id}`
+        },
+        get: {
+          explain: 'Khách hàng VIP đăng nhập lại và mở trang chi tiết ưu đãi để xác minh cờ vẫn còn:',
+          code: `1) POST /login (private["u"], private["p"])
+2) GET  /member/offers/<private["id"]>
+   -> Kỳ vọng HTTP 200 chứa đúng chuỗi "MekoDataCTF{...}"`
+        }
+      },
+      {
+        id: 'backup',
+        name: '4. Web: Backup (Đối soát SQL)',
+        round: 'Vòng 1 • meko_checker.py',
+        proto: 'HTTP Staff Export',
+        meta: 'Lớp Backup(Service) — dòng 273–298 • Kiểm tra lưu bản ghi đối soát & xuất SQL vận hành',
+        check: {
+          explain: 'Đăng nhập nhân viên, tạo bản ghi đối soát mới và tải bản xuất vận hành để xác nhận dữ liệu có câu lệnh INSERT INTO hợp lệ:',
+          code: `1) POST /staff/login (password=staff_password) -> 302
+2) POST /staff/reconciliation (value="meko-<hex>") -> 302 Location: /staff/reconciliation?ref=RC-<hex>
+3) GET  /exports/operations.sql -> Kỳ vọng HTTP 200 chứa đồng thời:
+   - Mã tham chiếu "RC-<hex>"
+   - Chuỗi "meko-<hex>"
+   - Từ khóa SQL "INSERT INTO"`
+        },
+        put: {
+          explain: 'Nhân viên lưu chuỗi FLAG vào hệ thống đối soát và kiểm tra bản xuất SQL:',
+          code: `POST /staff/reconciliation (value="MekoDataCTF{...}") -> nhận mã ref="RC-..."
+GET  /exports/operations.sql -> Xác nhận chứa Flag
+# Trả về public={"ref": ref}, private={"id": ref}`
+        },
+        get: {
+          explain: 'Đăng nhập nhân viên và tải lại bản xuất để chắc chắn đội không xóa mất dữ liệu cờ trong bảng đối soát:',
+          code: `POST /staff/login -> GET /exports/operations.sql
+-> Phải trả HTTP 200 và còn chứa chuỗi "MekoDataCTF{...}" (mất -> 102 CORRUPT).`
+        }
+      },
+      {
+        id: 'pwnrev',
+        name: '5. Pwn & Rev (3 Dịch vụ TCP)',
+        round: 'Vòng 1 • challenges/checker.py',
+        proto: 'TCP Socket + Agent',
+        meta: 'veighty_machinery (:31337), treasury (:31338), string_cheese (:31339)',
+        check: {
+          explain: 'Mở kết nối TCP trực tiếp tới cổng dịch vụ trên VM đội. Đặc biệt với bài Rev (string_cheese), Checker tự giải đủ 4 tầng thử thách để chứng minh binary chưa bị đội sửa hỏng:',
+          code: `# Với veighty_machinery (TCP 31337) & treasury (TCP 31338):
+socket.create_connection((host, port), timeout=4) -> sock.recv(256) phải trả banner khác rỗng!
+
+# Với string_cheese (Rev - TCP 31339):
+Gửi 4 dòng đáp án chuẩn (rev_answers()) qua TCP socket:
+"<ans1>\\n<ans2>\\n<ans3>\\n<ans4>\\n"
+-> Phản hồi TCP phải chứa "Vault opened" (hoặc "vault format error" khi đầu tick chưa có cờ).`
+        },
+        put: {
+          explain: 'Gửi lệnh JSON có xác thực token tới flag_agent.py trên VM đội để ghi cờ cho dịch vụ Pwn/Rev, sau đó kiểm tra dịch vụ vẫn mở cổng phục vụ bình thường:',
+          code: `# Kết nối TCP tới agent_port trên VM đội:
+{"token": "<team_agent_secret>", "op": "put", "target": "veighty|treasury|rev", "flag": "MekoDataCTF{...}"}\\n
+-> Nhận {"ok": true}, sau đó chạy functional() kiểm tra cổng dịch vụ và đọc lại đối chiếu.`
+        },
+        get: {
+          explain: 'Kiểm tra kép: vừa xác minh tệp cờ còn nguyên qua flag_agent, vừa bắt buộc dịch vụ Rev thật trên cổng 31339 phải in ra đúng lá cờ đó khi giải 4 tầng:',
+          code: `1) Gửi {"token": "...", "op": "get", "target": "..."} -> đối chiếu stored["flag"] == flag
+2) Riêng string_cheese: kết nối thật vào cổng 31339, gửi 4 đáp án -> nếu output không chứa chuỗi Flag hiện tại thì phạt 102 CORRUPT (chống trò tráo binary giả!).`
+        }
+      },
+      {
+        id: 'crypto',
+        name: '6. Crypto (3 Dịch vụ Vòng 2)',
+        round: 'Vòng 2 • crypto_ad/agent.py',
+        proto: 'JSON-over-TCP',
+        meta: 'curveball • padding_oracle • rsa_broadcast (Kiểm tra toán học mật mã thực sự)',
+        check: {
+          explain: 'Gửi thông điệp JSON qua TCP để xác minh thuật toán mật mã trên máy đội vẫn tính toán đúng toán học (không cho đội thay bằng hàm trả kết quả rỗng):',
+          code: `0) Chung: {"op": "info"} -> {"ok": true, "service": "<tên_task>"}
+1) curveball:
+   {"op": "ca"} -> lấy khóa công khai Q, điểm sinh G
+   {"op": "sample", "record": "<nonce>"} -> Verify chữ ký ECDSA của guest phải ĐÚNG toán học!
+   {"op": "read", "role": "guest", ...}  -> Phải từ chối {"error": "forbidden"}
+2) padding_oracle:
+   {"op": "encrypt", "record": nonce, "message": nonce} -> {"op": "decrypt", ...} phải ok=true
+   {"op": "decrypt", "ciphertext": "00"} -> Phải từ chối bản mã sai!
+3) rsa_broadcast:
+   {"op": "sample"} -> Trả đủ 3 cặp (modulus >= 500-bit, ciphertext) thỏa c == m^3 mod n!`
+        },
+        put: {
+          explain: 'Tạo mã định danh bản ghi tất định từ seed (idempotent khi retry) và đặt cờ kèm số tick hiện tại:',
+          code: `record = sha256(payload["key"]).hexdigest()[:24]
+Gửi TCP JSON: {"op": "put", "token": "<secret>", "record": record, "flag": "MekoDataCTF{...}", "tick": tick}
+Gửi tiếp:     {"op": "get", "token": "<secret>", "record": record} -> Đối chiếu khớp Flag
+# Trả về private = '{"record":"<24-hex>"}'`
+        },
+        get: {
+          explain: 'Truy vấn lại bản ghi theo mã record đã lưu trong locator để xác nhận cờ của tick chưa bị xóa hoặc ghi đè:',
+          code: `Gửi TCP JSON: {"op": "get", "token": "<secret>", "record": locator["record"]}
+-> Nếu result["flag"] != expected_flag -> trả 102 CORRUPT; khớp -> 101 UP.`
+        }
+      }
+    ];
+
+    let curTask = TASKS[0];
+    let curAct = 'check';
+    const taskListEl = document.getElementById('taskList');
+
+    function renderExplorer() {
+      document.getElementById('expTitle').textContent = curTask.name;
+      document.getElementById('expMeta').textContent = curTask.meta;
+      document.getElementById('expProto').textContent = curTask.proto;
+      document.getElementById('expExplain').textContent = curTask[curAct].explain;
+      document.getElementById('expCode').textContent = curTask[curAct].code;
+    }
+
+    TASKS.forEach((t, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'task-btn' + (idx === 0 ? ' active' : '');
+      btn.innerHTML = `<div class="task-btn-title"><span>${t.name}</span></div><div class="task-btn-sub">${t.round}</div>`;
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.task-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        curTask = t;
+        renderExplorer();
+      });
+      taskListEl.appendChild(btn);
+    });
+
+    document.querySelectorAll('.act-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.act-tab').forEach(b => b.classList.remove('active'));
+        tab.classList.add('active');
+        curAct = tab.dataset.act;
+        renderExplorer();
+      });
+    });
+    renderExplorer();
+
+    // 6. Live Attack-Defense & SLA Scoring Simulator
+    function updateSim() {
+      const attackers = Array.from(document.querySelectorAll('.sim-att:checked')).map(el => Number(el.value));
+      const nf = attackers.length;
+      const share = nf > 0 ? (30.0 / nf) : 0;
+
+      const err1 = Number(document.getElementById('err1').value);
+      const err2 = Number(document.getElementById('err2').value);
+      const sla1 = Math.max(0, 0.10 - 0.01 * err1);
+      const sla2 = Math.max(0, 0.10 - 0.01 * err2);
+
+      document.getElementById('err1Lbl').textContent = `${err1} / 10 lỗi (SLA = ${sla1.toFixed(2)})`;
+      document.getElementById('err2Lbl').textContent = `${err2} / 10 lỗi (SLA = ${sla2.toFixed(2)})`;
+
+      const note = document.getElementById('simShareNote');
+      if (nf === 0) {
+        note.innerHTML = 'Chưa có đội nào chiếm được Flag #509 → Đội 2 không bị trừ điểm phòng thủ.';
+      } else {
+        note.innerHTML = `Có <strong>n<sub>f</sub> = ${nf} đội</strong> chiếm Flag #509 → Quỹ 30 điểm chia đều: mỗi đội tấn công nhận <strong>+${share.toFixed(2)}</strong> điểm; Đội 2 (chủ cờ) chỉ bị trừ <strong>−30.00</strong> đúng 1 lần.`;
+      }
+
+      const teams = [
+        { id: 1, name: 'Đội 1', sla: sla1 },
+        { id: 2, name: 'Đội 2 (Chủ Flag #509)', sla: sla2 },
+        { id: 3, name: 'Đội 3', sla: 0.10 },
+        { id: 4, name: 'Đội 4', sla: 0.10 }
+      ].map(t => {
+        const att = attackers.includes(t.id) ? share : 0;
+        const def = (t.id === 2 && nf > 0) ? -30 : 0;
+        const fp = 2400 + att + def;
+        const total = fp * t.sla;
+        return { ...t, att, def, fp, total };
+      }).sort((a, b) => (b.total - a.total) || a.name.localeCompare(b.name));
+
+      const tbody = document.getElementById('simTableBody');
+      tbody.innerHTML = teams.map((t, i) => `
+        <tr>
+          <td><strong>#${i + 1}</strong></td>
+          <td><strong>${t.name}</strong></td>
+          <td>2400.00</td>
+          <td style="color:${t.att > 0 ? 'var(--emerald)' : 'var(--muted)'};font-weight:700;">${t.att > 0 ? '+' + t.att.toFixed(2) : '0.00'}</td>
+          <td style="color:${t.def < 0 ? 'var(--rose)' : 'var(--muted)'};font-weight:700;">${t.def < 0 ? t.def.toFixed(2) : '0.00'}</td>
+          <td><strong>${t.fp.toFixed(2)}</strong></td>
+          <td><code>${t.sla.toFixed(2)}</code></td>
+          <td style="font-size:15px;font-weight:900;color:var(--accent);">${t.total.toFixed(2)}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.querySelectorAll('.sim-att, #err1, #err2').forEach(el => {
+      el.addEventListener('input', updateSim);
+      el.addEventListener('change', updateSim);
+    });
+    updateSim();
+  </script>
+</body>
+</html>
